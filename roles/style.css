@@ -494,3 +494,10 @@ td {white-space:normal;overflow-wrap:anywhere}
 .overview-branches > li { margin: 0; min-inline-size: 0; }
 
 #preview-banner{padding:1rem;border-block-end:1px solid var(--line);background:var(--card)}#preview-banner a{color:var(--accent)}#picker{max-width:46rem;margin:auto;padding:2rem 1rem}#picker ul{display:grid;grid-template-columns:repeat(auto-fit,minmax(10rem,1fr));gap:.8rem;list-style:none;padding:0}#picker a{display:block;text-align:center}
+#preview-banner {display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:.65rem 1.25rem}
+.preview-controls {display:flex;align-items:center;flex-wrap:wrap;gap:.5rem .9rem}
+.preview-controls a {display:inline-flex;align-items:center;min-height:44px;padding-inline:.55rem}
+.preview-controls button {min-height:44px}
+#preview-notice {flex-basis:100%;margin:0}
+#preview-notice:empty {display:none}
+#preview [hidden] {display:none!important}
