@@ -42,7 +42,8 @@ document.addEventListener('submit',event=>{
  event.preventDefault();
  const data=new FormData(form);
  drafts[form.dataset.journey]={text:data.get('text').trim(),amount:data.get('amount'),file:Boolean(data.get('file')?.name)||Boolean(drafts[form.dataset.journey]?.file)};
- location.hash=path(form.dataset.journey,'review');
+ journeySteps[form.dataset.journey]='review';
+ render(true);
 });
 document.addEventListener('click',event=>{
  const button=event.target.closest('[data-section-pane]');
@@ -56,4 +57,39 @@ document.addEventListener('click',event=>{
 document.addEventListener('change',event=>{
  const input=event.target.closest('.journey-file');
  if(input)input.previousElementSibling.textContent=input.files.length?'تم اختيار ملف':'اختر ملفًا';
+});
+
+const journeySteps=Object.create(null);
+const workspaceFor=role=>({manager:'work',engineer:'project',accountant:'money',supplier:'money',subcontractor:'project',client:'project'})[role];
+const journeyAliases=new Set(['task','review','done','plot-alerts','plot-report','quote','pdf','delivery']);
+taskAmounts.manager='١٬٢٥٠٫٠٠٠';
+journeys.manager.splice(4,3,'جهّز عرض السعر','عنوان العرض','عرض تجديد المدخل تجريبي');
+
+function stepButton(label,operation,explain) {
+ return '<div class="action"><button class="primary" type="button" data-journey-step="'+operation+'">'+label+'</button>'+help(label,explain)+'</div>';
+}
+function guide(role,content){
+ const step=journeySteps[role]||'start';
+ const name=journeys[role][4];
+ if(step==='start')return {
+  primary:stepButton(name,'task','يفتح نموذج المعاينة داخل القسم نفسه.'),
+  content,
+ };
+ const quote=role==='manager';
+ const next=role==='accountant'?'حاكِ تسجيل المصروف':quote?'حاكِ إرسال العرض':'حاكِ الإرسال';
+ const primary=step==='task'
+  ? '<div class="action"><button class="primary" type="submit" form="journey-form">راجع البيانات</button>'+help('راجع البيانات','يفتح ملخص البيانات والمرفق قبل المحاكاة.')+'</div>'
+  : step==='review'?stepButton(next,'done','يحاكي نتيجة الإرسال أو التسجيل داخل القسم.'):stepButton('ارجع إلى ملخص القسم','start','يغلق نتيجة المعاينة ويعيد قائمة القسم.');
+ const panel=taskContent(role,step)+(quote&&step==='review'?slot('عرض السعر','<p>بطاقة ملف العرض · مستند تجريبي. الإرسال الفعلي يمر بموافقة المدير افتراضيًا.</p>'):'');
+ return {primary,content:'<div class="guided" tabindex="-1">'+panel+
+  (step==='review'?'<button type="button" class="quiet guided-edit" data-journey-step="task">عدّل البيانات</button>':'')+'</div><details class="group panel lower"><summary>ملخص القسم</summary>'+content+'</details>'};
+}
+
+document.addEventListener('click',event=>{
+ const button=event.target.closest('[data-journey-step]');
+ if(!button)return;
+ const role=root.dataset.role;
+ journeySteps[role]=button.dataset.journeyStep;
+ if(button.dataset.journeyStep==='start')delete drafts[role];
+ render(true);
 });

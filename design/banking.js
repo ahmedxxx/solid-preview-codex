@@ -13,7 +13,7 @@ function localForm(kind){
  return '<details class="local-form group" id="add-'+kind+'"><summary>'+verb+'</summary><form data-add="'+kind+'"><label>'+label+help(label,'تظهر نسخة تجريبية من هذا الاسم في القائمة أدناه فقط.')+'<input name="name" maxlength="48" required autocomplete="off"></label><div class="action"><button class="quiet">'+verb+'</button>'+help(verb,'يضيف سجلًا للعرض في هذه الجلسة. لا يُحفظ في التطبيق.')+'</div></form></details>';
 }
 function bankNav(role,r,view){
- const keys=canAdd(role)?['home','clients','work','money',role==='manager'?'admin':'reports']:['home','projects','work',...(r.money?['money']:[]),'reports'];
+ const keys=role==='manager'?['home','clients','work','money','admin']:role==='accountant'?['home','clients','money','reports']:['home','projects',r.money?'money':'settings','reports'];
  const core=journeys[role][0]==='project'?'projects':journeys[role][0];
  const active={task:core,review:core,done:core,'plot-report':'projects','plot-alerts':'projects',permissions:'admin',customer:'clients',project:canAdd(role)?'clients':'projects',quote:'work',pdf:'work',delivery:'work'}[view]||view;
  return '<nav class="bank-nav" aria-label="القائمة الرئيسية">'+keys.map(k=>'<a href="'+path(role,k)+'" '+(k===active?'aria-current="page"':'')+'>'+pict(k)+(extras[k]||title(k,r))+'</a>').join('')+'</nav>';
@@ -23,8 +23,8 @@ function bankHome(role,r){
  const selectors=tabs[role].map((label,index)=>'<button type="button" role="tab" aria-selected="'+(homeTab===index)+'" data-tab="'+index+'">'+label+'</button>'+help(label,'يغيّر التفاصيل المعروضة أسفل الاختصارات دون تغيير أي سجل.')).join('');
  const [start,label]=journeys[role];
  const quick=canAdd(role)
-  ?[['أضف عميلًا',go('clients','/add'),'يفتح نموذج العميل في قسم العملاء.'],['أضف مشروعًا',go('projects','/add'),'يفتح نموذج المشروع. ستظهر الإضافة في قائمة المشروعات التجريبية.'],['افتح '+label,go(start),'يفتح مسار العمل الرئيسي للحساب.']]
-  :[['افتح '+label,go(start),'يفتح مسار العمل الرئيسي لهذا الحساب.'],['افتح الطلبات',go('work'),'يفتح الطلبات في مكانها الوحيد.'],['افتح التقارير',go('reports'),'يعرض جميع تقارير هذا الدور بالترتيب.']];
+  ?[['أضف عميلًا',go('clients','/add'),'يفتح نموذج العميل في قسم العملاء.'],['أضف مشروعًا',go('projects','/add'),'يفتح نموذج المشروع. ستظهر الإضافة في قائمة المشروعات التجريبية.'],['افتح التقارير',go('reports'),'يفتح قائمة التقارير.']]
+  :[['افتح التقارير',go('reports'),'يعرض تقارير هذا الدور.'],['افتح الإشعارات',go('notifications'),'يعرض قائمة إشعارات هذا الحساب.']];
  const detail=homeTab===0
  ? (role==='accountant'||role==='supplier'||role==='subcontractor'
     ? [['آخر دفعة','دفعة تجريبية مسجّلة','١٬٢٥٠٫٠٠٠ د.ك',go('money'),'يفتح كشف الحساب الذي يحتوي على هذه الدفعة.']]
@@ -51,15 +51,6 @@ function extended(role,r,view,variant){
  if(view==='reports')return panels('كل التقارير',[['تقرير أعمال الموقع',project,'اليوم',go('project')],['تقرير تقدم المرحلة',project,'أمس',go('project')],['تقرير الزيارة',project,'الأحد',go('project')]],'عرض التقارير',[['ترتيب العرض','تظهر جميع تقارير الدور في قائمة واحدة، من الأحدث إلى الأقدم.']]);
  if(view==='permissions')return permissionsScreen(variant);
  if(view==='admin')return panels('الإدارة',[['الصلاحيات','حدد ما يظهر لكل شخص','افتح القسم',go('permissions')]],'إدارة العمل',[['المخزون','الأصناف وحركات المخزون في قسم واحد.'],['النسخ والإعدادات','إدارة النسخ والإعدادات من هنا.']]);
- const workflow={
-  quote:['طلب هند تجريبي','إنشاء عرض السعر','طلب تجديد مدخل الفيلا في القسيمة ١٢.'],
-  pdf:['نسخة عرض السعر','مرفق للمعاينة فقط','عرض تجريبي بصيغة مستند · القيمة ١٬٢٥٠٫٠٠٠ د.ك.'],
-  delivery:['مراجعة طلب الإرسال','تسليم تجريبي','تظهر النسخة للعميل في الطلب نفسه بعد الموافقة.']
- };
- if(workflow[view]){
-  const [name,label,text]=workflow[view];
-  return '<section class="panel sample"><h2>'+name+'</h2><p>'+text+'</p><div class="row-title"><strong>'+label+'</strong>'+help(label,'هذه خطوة تصميم. لا يُرفق ملف فعلي ولا تُرسل رسالة.')+'</div><p>يعتمد المدير الإرسال للعميل في التطبيق الفعلي بشكل افتراضي. هذه المعاينة لا ترسل شيئًا.</p>'+(view==='delivery'&&variant==='preview'?'<p role="status">اكتملت محاكاة الإرسال لهند تجريبي. لم تُرسل رسالة.</p>':'')+'</section>';
- }
  return null;
 }
 document.addEventListener('submit',event=>{

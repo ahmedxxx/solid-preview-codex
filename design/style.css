@@ -46,3 +46,6 @@ main{min-width:0;padding:42px clamp(20px,4vw,64px) 60px}h1,h2,h3,p{margin:0;over
 .file-caption{display:block;padding:9px;margin-top:5px;border:1px solid var(--line);border-radius:8px}
 label:has(.journey-file:focus-visible) .file-caption{outline:2px solid var(--blue)}
 .journey-form label:has(.journey-file) .help{z-index:1}
+.guided{display:grid;gap:.75rem;outline:none}
+.guided-edit{justify-self:start}
+.guided>.panel+ .panel{margin-block-start:.25rem}
