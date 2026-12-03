@@ -367,3 +367,37 @@ html[data-help=yes] :is(.quick, .org-quick, .actions) > .action > :is(a, button)
   :is(.primary, .quiet, .bank-nav a, .outline > summary) { transition: none; }
   .outline[open] > .outline-body { animation: none; }
 }
+
+/* Solid studio composition: project lead, metrics, quick actions, office tools. */
+.studio-top{background:var(--bg)}
+.studio-top .top-inner{max-width:990px;min-height:66px;padding:10px clamp(16px,3vw,32px)}
+.studio-logo{width:142px;height:auto}
+.studio-header-tools,.studio-head-actions{display:flex;align-items:center;gap:8px}
+.studio-header-tools button,.studio-head-actions a{display:inline-flex;align-items:center;justify-content:center;min-height:42px;text-decoration:none}
+.studio-home{max-width:990px;padding:24px clamp(16px,3vw,32px) 110px}
+.studio-home .page-head{align-items:start}
+.studio-home .page-head h1{font-size:clamp(1.9rem,4vw,2.75rem)}
+.studio-summary,.studio-office{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.studio-card{display:grid;gap:3px;align-content:center;min-height:108px;padding:16px 20px;border:1px solid var(--line);border-radius:16px;background:var(--panel);color:var(--ink);text-decoration:none}
+.studio-card b{font-size:1.85rem;line-height:1.1}
+.studio-card span{color:var(--muted);font-size:.88rem}
+.studio-card:hover,.studio-office>*:hover{border-color:var(--accent)}
+.studio-hero{grid-column:1/-1;min-height:166px;color:#fff;background:linear-gradient(270deg,#0d1823 3%,#0d1823ed 26%,#0d18236b 65%,#0002),url('assets/images/sample-residence.jpg') center 52%/cover}
+.studio-hero b{font-size:2.8rem}
+.studio-hero span{color:#e3ebf3}
+.studio-actions{margin:18px 0}
+.studio-actions h2{margin-bottom:10px}
+.studio-action-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:9px}
+.studio-action-grid .action{margin:0;position:relative}
+.studio-action-grid .quiet,.studio-office .quiet{width:100%;min-height:52px;display:grid;place-items:center;margin:0;text-decoration:none}
+.studio-action-grid .action:first-child button{background:var(--action);color:var(--on)}
+.studio-disclosure{margin-top:12px;color:var(--accent)}
+.studio-disclosure[open]>div{margin-top:12px}
+.studio-dialog{width:min(92vw,520px);max-height:85vh;background:var(--panel);color:var(--ink);border:1px solid var(--line);border-radius:18px;padding:18px;box-shadow:var(--depth)}
+.studio-dialog::backdrop{background:#0009}
+.studio-dialog-head{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.studio-dialog-head button{background:var(--raised);color:var(--ink);border:1px solid var(--line);border-radius:8px;padding:8px}
+.studio-links{margin:10px 0;padding-inline-start:24px}
+.studio-links li+li{margin-top:5px}
+.sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+@media(max-width:520px){.studio-action-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.studio-card{padding:13px}.studio-logo{width:116px}.studio-home .page-head{display:flex;gap:10px}.studio-head-actions{flex:none}.studio-head-actions .quiet{padding-inline:8px}.studio-action-grid .help{position:absolute;inset-inline-end:0;inset-block-start:0}}

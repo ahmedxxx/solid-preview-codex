@@ -78,12 +78,7 @@ function orgHome(role){
  const clientList=role==='manager'||role==='accountant',listTitle=clientList?'العملاء':'المشاريع الجارية';
  const list=collapsed(listTitle,links(role,roleRecordRows(role,current))+(clientList?demoClients.map(name=>'<p>'+safe(name)+'</p>').join(''):''),'current',current.length===1?'سجل واحد':current.length===2?'سجلان':'');
  const rest=finished.length?collapsed('المشاريع المنتهية',links(role,roleRecordRows(role,finished)),'finished','التسليمات السابقة'):'';
- if(role==='manager')return {
-  title:'الرئيسية',primary:nextButton('راجع طلبات عروض الأسعار','data-open','quotes','يفتح قائمة الطلبات أعلى الصفحة.'),
-  body:demoLink('manager-actions','افتح إجراءات المدير')+managerQuick(role)+
-   collapsed('طلبات عروض الأسعار',links(role,[['هند تجريبي','work','طلب تجديد المدخل']]),'quotes','طلب جديد')+
-   collapsed('الموافقات المطلوبة',links(role,[['دفعة أعمال التشطيب','approvals','بانتظار اعتماد المدير']]),'decisions','موافقة واحدة')+list+rest
- };
+ if(role==='manager')return studioHome(role);
  return {title:'الرئيسية',primary:nextButton(clientList?'افتح قائمة العملاء':'افتح المشاريع الجارية','data-open','current','يفتح القائمة دون مغادرة الرئيسية.'),body:list+rest+(role==='subcontractor'?demoLink('early','تنبيه الدفعة المبكرة'):role==='accountant'?'<div class="quick">'+['bank','marks','outside','custody','partners','expense','due'].map(key=>demoLink(key,requestedFeatures[key][0])).join('')+'</div>':'')};
 }
 function orgRecord(role,rec,variant){
@@ -205,7 +200,7 @@ function orgOther(role,view,variant){
    links(role,[[item[1],'record/'+row.id+(view==='reports'?'/report':view==='notifications'?'/alerts':''),item[2]]])+(view==='notifications'?'':uploadBox(role,row.id+':'+view)),'section-list')};
 }
 function orgNav(role,view){
- return '<nav class="bank-nav" aria-label="القائمة الرئيسية">'+roleNavigation[role].filter(link=>!demoState.disabled.has(link)).map(link=>'<a href="'+path(role,link)+'"'+(link===(view==='record'?'home':view)?' aria-current="page"':'')+'>'+pict(({expenses:'money',contractors:'projects',suppliers:'clients',salaries:'money',tasks:'work',approvals:'work',settings:'admin'})[link]||link)+screens[link]+'</a>').join('')+'</nav>';
+ return '<nav class="bank-nav" aria-label="القائمة الرئيسية">'+(role==='manager'?studioNav:roleNavigation[role]).filter(link=>!demoState.disabled.has(link)).map(link=>'<a href="'+path(role,link)+'"'+(link===(view==='record'?'home':view)?' aria-current="page"':'')+'>'+pict(({expenses:'money',contractors:'projects',suppliers:'clients',salaries:'money',tasks:'work',approvals:'work',settings:'admin'})[link]||link)+(role==='manager'&&studioNames[link]||screens[link])+'</a>').join('')+'</nav>';
 }
 function flowPanel(role,group,primary){
  if(!group)return null;
@@ -220,10 +215,10 @@ function flowPanel(role,group,primary){
   '<label>المرفق التجريبي'+help('المرفق','يبقى الملف على جهازك.')+'<span class="file-caption">اختر ملفًا</span><input class="journey-file" name="file" type="file"></label></form></section>'};
 }
 const allowedScreen=(role,view)=>['home','record','notifications','settings','reports'].includes(view)||roleNavigation[role].includes(view)||
- role==='manager'&&['permissions','expenses','salaries','contractors','suppliers','operations'].includes(view);
+ role==='manager'&&['permissions','expenses','salaries','contractors','suppliers','operations',...studioNav,'search'].includes(view);
 function orgRoute(role,requested,variant,detail){
  if(['project','customer','task','review','done','plot-alerts','plot-report'].includes(requested))return ['record','surra',requested==='plot-alerts'?'alerts':requested==='plot-report'?'report':variant];
- if(['projects','clients'].includes(requested))return ['home'];
+ if((role!=='manager'&&requested==='projects')||requested==='clients')return ['home'];
  if(['quote','pdf','delivery'].includes(requested))return ['work'];
  if(requested==='work'&&role!=='manager')return [byTarget[role]];
  return [allowedScreen(role,requested)?requested:'home',variant,detail];
@@ -231,10 +226,10 @@ function orgRoute(role,requested,variant,detail){
 function orgScreen(role,view,variant,detail){
  const permitted=roleRecords[role].map(index=>records[index]);
  const rec=permitted.find(row=>row.id===variant)||permitted[0];
- const data=view==='home'?orgHome(role):view==='record'?orgRecord(role,rec,detail):orgOther(role,view,variant);
+ const data=view==='home'?orgHome(role):view==='record'?orgRecord(role,rec,detail):(role==='manager'&&studioPage(role,view))||orgOther(role,view,variant);
  if(demoState.disabled.has(view))return '<main id="main" class="bank-main organized"><h1>القسم موقوف</h1><p>أوقف المدير هذا القسم في جلسة المعاينة.</p>'+action(path(role,'home'),'ارجع إلى الرئيسية','يعود إلى الأقسام المتاحة.')+'</main>'+orgNav(role,view);
  const flow=flowPanel(role,stageForm);
- return '<main id="main" class="bank-main organized"><div class="page-head"><div><h1>'+data.title+'</h1>'+(data.desc?'<p>'+data.desc+'</p>':'')+'</div>'+(flow?.primary||data.primary)+'</div>'+
+ return '<main id="main" class="bank-main organized'+(role==='manager'&&view==='home'?' studio-home':'')+'"><div class="page-head"><div><h1>'+data.title+'</h1>'+(data.desc?'<p>'+data.desc+'</p>':'')+'</div>'+(flow?.primary||data.primary||'<div class="studio-head-actions"><a class="quiet" href="'+path(role,'search')+'">بحث</a><a class="quiet" href="'+path(role,'notifications')+'">'+bell+'<span class="sr-only">التنبيهات</span></a></div>')+'</div>'+
   (flow?.body||'')+data.body+'<p class="notice screen-help">معاينة تصميم · بيانات تجريبية</p></main>'+orgNav(role,view);
 }
 function orgPrefs(){
@@ -304,6 +299,7 @@ document.addEventListener('click',event=>{
      demoMovements.push({text,amount,direction:direction||'out'});
     }
     if(kind==='work')demoOffers.set('surra',text);
+    if(kind==='site-report'&&root.dataset.role==='manager')studioReports.unshift({project:'surra',title:text,period:'يومي',status:'بانتظار الاعتماد'});
     if(kind==='staff'||kind==='client-account'){
      previewPeople.push([text.endsWith('تجريبي')?text:text+' تجريبي',kind==='staff'?'موظف':'العميل']);
      previewGrants.push(previewPermissions.map(()=>false));
