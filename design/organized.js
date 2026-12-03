@@ -3,9 +3,9 @@ const arabicFonts=['بلكس عربي','نوتو عربي','نوتو كوفي','
 const latinFonts=['إنتر','سورس سانس','بلكس لاتيني'];
 const options=arabicFonts.flatMap((ar,i)=>latinFonts.map((en,j)=>({id:i*3+j,ar,en})));
 const records=[
- {id:'surra',client:'هند تجريبي',plot:'فيلا السرة تجريبي',reference:'القسيمة ١٢',area:'السرة',phase:'التشطيب'},
- {id:'bayan',client:'ليلى تجريبي',plot:'منزل بيان تجريبي',reference:'القسيمة ٢١',area:'بيان',phase:'الهيكل'},
- {id:'rumaithiya',client:'بدر تجريبي',plot:'منزل الرميثية تجريبي',reference:'القسيمة ٤٢',area:'الرميثية',phase:'تم التسليم'}
+ {id:'surra',client:'هند تجريبي',plot:'فيلا السرة تجريبي',reference:'القسيمة ١٢',area:'السرة',phase:'التشطيب',completion:65},
+ {id:'bayan',client:'ليلى تجريبي',plot:'منزل بيان تجريبي',reference:'القسيمة ٢١',area:'بيان',phase:'الهيكل',completion:35},
+ {id:'rumaithiya',client:'بدر تجريبي',plot:'منزل الرميثية تجريبي',reference:'القسيمة ٤٢',area:'الرميثية',phase:'تم التسليم',completion:100}
 ];
 const roleRecords={manager:[0,1,2],engineer:[0,1,2],accountant:[0,1,2],supplier:[0,1],subcontractor:[0,2],client:[0]};
 const screens={home:'الرئيسية',record:'ملف المشروع',work:'طلبات عروض الأسعار',approvals:'الموافقات',admin:'الإدارة',operations:'متابعة التشغيل',permissions:'الصلاحيات',settings:'الإعدادات',reports:'التقارير',tasks:'المهام',money:'كشف الحساب',expenses:'مصروفات الشركة',salaries:'الرواتب',contractors:'مقاولو الباطن',suppliers:'الموردون',notifications:'الإشعارات'};
@@ -46,7 +46,13 @@ function links(role,items){
  return '<ul class="record-links">'+items.map(([label,to,detail])=>'<li><a href="'+path(role,to)+'"><strong>'+label+'</strong>'+(detail?'<small>'+detail+'</small>':'')+'</a></li>').join('')+'</ul>';
 }
 function summary(title,fields){
- return '<section class="panel record-summary"><h2>'+title+'</h2><dl>'+fields.map(([key,value])=>'<div><dt>'+key+'</dt><dd>'+value+'</dd></div>').join('')+'</dl></section>';
+ const firstFigure=fields.findIndex(([,value])=>/^[١٢٣٤٥٦٧٨٩٠0-9]/.test(value));
+ return '<section class="panel record-summary"><h2>'+title+'</h2><dl>'+fields.map(([key,value],index)=>{
+  const percent=/^([٠-٩0-9]{1,3})[٪%]$/.exec(value);
+  const completed=percent?Number(percent[1].replace(/[٠-٩]/g,digit=>'٠١٢٣٤٥٦٧٨٩'.indexOf(digit))):null;
+  return '<div'+(index===(firstFigure<0?0:firstFigure)?' class="key-figure"':'')+'><dt>'+key+'</dt><dd>'+value+'</dd>'+
+   (completed===null?'':'<progress class="progress-track" max="100" value="'+completed+'" aria-label="'+safe(key)+'"></progress>')+'</div>';
+ }).join('')+'</dl></section>';
 }
 function task(label,kind='general',hint='يفتح نموذج المعاينة في القسم نفسه.'){
  return '<div class="action"><button class="quiet" type="button" data-task="'+kind+'" data-task-label="'+label+'">'+label+'</button>'+help(label,hint)+'</div>';
@@ -80,11 +86,12 @@ function orgHome(role){
 }
 function orgRecord(role,rec,variant){
  const isEngineer=role==='engineer',isAccountant=role==='accountant';
- const summaryFields=isEngineer?[['التقارير المنجزة','٣'],['المطلوب','تقرير أعمال التشطيب']]:finance.includes(role)
-  ?[['الإجمالي','١٢٬٠٠٠٫٠٠٠ د.ك'],['المتبقي','٧٬٥٠٠٫٠٠٠ د.ك'],['المستحق','١٬٢٥٠٫٠٠٠ د.ك']]:[['حالة المشروع',rec.phase],['القسيمة',rec.reference]];
+ const completion=['نسبة الإنجاز',rec.completion.toLocaleString('ar-KW')+'٪'];
+ const summaryFields=isEngineer?[['التقارير المنجزة','٣'],['المطلوب','تقرير أعمال التشطيب'],completion]:finance.includes(role)
+  ?[['الإجمالي','١٢٬٠٠٠٫٠٠٠ د.ك'],['المتبقي','٧٬٥٠٠٫٠٠٠ د.ك'],['المستحق','١٬٢٥٠٫٠٠٠ د.ك']]:[['حالة المشروع',rec.phase],['القسيمة',rec.reference],completion];
  if(role==='client'){
   return {title:rec.plot,desc:rec.reference+' · '+rec.area,primary:nextButton('افتح المستندات','data-open','record-documents','يفتح ملفات مشروعك للتنزيل.'),
-   body:summary('ملخص مشروعك',[['حالة المشروع',rec.phase],['المدفوع','٤٬٥٠٠٫٠٠٠ د.ك'],['المتبقي','٧٬٥٠٠٫٠٠٠ د.ك']])+
+   body:summary('ملخص مشروعك',[['حالة المشروع',rec.phase],['المدفوع','٤٬٥٠٠٫٠٠٠ د.ك'],['المتبقي','٧٬٥٠٠٫٠٠٠ د.ك'],completion])+
    collapsed('تقارير المهندس','<p>تقرير أعمال الهيكل تجريبي · يوسف تجريبي</p><p>تقرير تقدم التشطيب تجريبي · يوسف تجريبي</p>','record-reports')+
    collapsed('دفعاتي','<p>المدفوع ٤٬٥٠٠٫٠٠٠ د.ك.</p><p>المتبقي ٧٬٥٠٠٫٠٠٠ د.ك.</p>','record-payments')+
    collapsed('مخططاتي وعقودي','<div class="quick">'+download('نزّل المخطط','surra-plans.pdf')+download('نزّل العقد','surra-contract.pdf')+'</div>','record-documents')+
