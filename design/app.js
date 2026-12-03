@@ -57,7 +57,7 @@ function render(focus=false){
  const actualView=!r&&section==='fonts'?'settings':view;
  root.dataset.role=actualRole||'';
  orgPrefs();
- root.innerHTML=header(roles[actualRole],actualRole,actualView,record)+(actualRole?orgScreen(actualRole,actualView,record,part):entry(section));
+ root.innerHTML=header(roles[actualRole],actualRole,actualView,record)+(actualRole?orgScreen(actualRole,actualView,record,part):section==='demo'&&Object.hasOwn(requestedFeatures,role)?demoPage(role):entry(section));
  root.dataset.route=location.hash;
  syncTheme();
  const main=root.querySelector('main.organized');
@@ -72,7 +72,8 @@ function render(focus=false){
  }
  if(focus)root.querySelector('main .primary')?.focus();
  else window.scrollTo(0,0);
- if(actualView==='record'&&part)focusOpen({alerts:'record-alerts',report:'record-reports',payments:'record-payments'}[part]);
+ if(actualView==='record'&&part)focusOpen({alerts:'record-alerts',report:'record-reports',payments:'record-payments',photo:'record-photo'}[part]);
+ applyDemoLabels();
 }
 document.addEventListener('click',event=>{
  const button=event.target.closest('.help-button');

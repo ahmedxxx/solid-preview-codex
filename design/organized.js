@@ -76,7 +76,7 @@ function orgHome(role){
    collapsed('طلبات عروض الأسعار',links(role,[['هند تجريبي','work','طلب تجديد المدخل']]),'quotes','طلب جديد')+
    collapsed('الموافقات المطلوبة',links(role,[['دفعة أعمال التشطيب','approvals','بانتظار اعتماد المدير']]),'decisions','موافقة واحدة')+list+rest
  };
- return {title:'الرئيسية',primary:nextButton(clientList?'افتح قائمة العملاء':'افتح المشاريع الجارية','data-open','current','يفتح القائمة دون مغادرة الرئيسية.'),body:list+rest};
+ return {title:'الرئيسية',primary:nextButton(clientList?'افتح قائمة العملاء':'افتح المشاريع الجارية','data-open','current','يفتح القائمة دون مغادرة الرئيسية.'),body:list+rest+(role==='subcontractor'?demoLink('early','تنبيه الدفعة المبكرة'):role==='accountant'?'<div class="quick">'+['bank','marks','outside','custody','partners','expense','due'].map(key=>demoLink(key,requestedFeatures[key][0])).join('')+'</div>':'')};
 }
 function orgRecord(role,rec,variant){
  const isEngineer=role==='engineer',isAccountant=role==='accountant';
@@ -88,7 +88,7 @@ function orgRecord(role,rec,variant){
    collapsed('تقارير المهندس','<p>تقرير أعمال الهيكل تجريبي · يوسف تجريبي</p><p>تقرير تقدم التشطيب تجريبي · يوسف تجريبي</p>','record-reports')+
    collapsed('دفعاتي','<p>المدفوع ٤٬٥٠٠٫٠٠٠ د.ك.</p><p>المتبقي ٧٬٥٠٠٫٠٠٠ د.ك.</p>','record-payments')+
    collapsed('مخططاتي وعقودي','<div class="quick">'+download('نزّل المخطط','surra-plans.pdf')+download('نزّل العقد','surra-contract.pdf')+'</div>','record-documents')+
-   collapsed('إشعارات مشروعي','<p>أضيف تقرير تقدم التشطيب إلى المشروع.</p>','record-alerts')};
+   collapsed('إشعارات مشروعي','<p>أضيف تقرير تقدم التشطيب إلى المشروع.</p>'+demoLink('photo','أرسل تنبيهًا بصورة'),'record-alerts')};
  }
  const managerActions=role==='manager'?'<div class="quick org-quick">'+task('اكتب تقريرًا للمهندس','engineer-report')+task('اكتب ملاحظة للمحاسب','accountant-note')+'</div>':'';
  const shortcuts='<div class="quick org-quick">'+
@@ -104,16 +104,17 @@ function orgRecord(role,rec,variant){
  const payments=finance.includes(role)||role==='manager'?collapsed(isAccountant?'الحسابات والدفعات':'الدفعات',financeLine({plot:rec.reference,attachment:file('payment')}),'record-payments'):'';
  const contracts=collapsed('العقود','<p>عقد '+rec.reference+' تجريبي · وثيقة معتمدة</p>'+file('contract'),'record-contracts');
  const localAlerts=collapsed('إشعارات المشروع','<p>موعد فحص أعمال '+rec.phase+' · '+rec.reference+'</p>','record-alerts');
- const data=isAccountant?info+payments+contracts+report+drawings:report+drawings+info+contracts+payments;
+ const photos=['engineer','accountant','manager'].includes(role)&&rec.id==='surra'?collapsed('صور العميل في القسيمة',imageRows(demoState.photos)||'<p>لم يصل تنبيه بصور في هذه الجلسة.</p>','record-photo'):'';
+ const data=(isAccountant?info+payments+contracts+report+drawings:report+drawings+info+contracts+payments)+photos;
  return {title:(role==='manager'||isAccountant)?rec.client:rec.plot,desc:rec.reference+' · '+rec.area,
   primary:taskPrimary(mainTask[role],'record'),
-  body:summary(isEngineer?'التقارير والمطلوب':isAccountant?'الحسابات':'ملخص المشروع',summaryFields)+quick+data+(role==='manager'?collapsed('عروض الأسعار',(demoOffers.has(rec.id)?'<p>'+safe(demoOffers.get(rec.id))+'</p>'+offerDownloads():'<p>لا توجد عروض محفوظة في هذه الجلسة.</p>')+file('offer'), 'record-offers')+collapsed('ملفات العميل',file('client-files'),'record-uploads'):'')+localAlerts,
+  body:summary(isEngineer?'التقارير والمطلوب':isAccountant?'الحسابات':'ملخص المشروع',summaryFields)+quick+data+(isEngineer?demoLink('voice','حوّل تسجيلًا إلى تقرير'):'')+(role==='manager'?collapsed('عروض الأسعار',(demoOffers.has(rec.id)?'<p>'+safe(demoOffers.get(rec.id))+'</p>'+offerDownloads():'<p>لا توجد عروض محفوظة في هذه الجلسة.</p>')+file('offer'), 'record-offers')+collapsed('ملفات العميل',file('client-files'),'record-uploads'):'')+localAlerts,
   open:variant==='alerts'?'record-alerts':variant==='report'?'record-reports':undefined};
 }
 function orgSettings(role){
  const rows=options.map(f=>'<option value="'+f.id+'" '+(prefFont===f.id?'selected':'')+'>'+f.ar+' مع '+f.en+'</option>').join('');
  return {title:'الإعدادات',primary:nextButton('جرّب الخطوط','data-open','font-options','يفتح خيارات الخط للنص العربي والإنجليزي.'),
-  body:summary('المظهر',[['الوضع',prefTheme==='light'?'فاتح':'داكن'],['نقاط الشرح',prefHelp?'ظاهرة':'مخفية']])+
+  body:'<div class="quick">'+demoLink('labels','حرّر اسم زر أو وصفه')+demoLink('assistant','افتح مساعد الاستخدام')+'</div>'+summary('المظهر',[['الوضع',prefTheme==='light'?'فاتح':'داكن'],['نقاط الشرح',prefHelp?'ظاهرة':'مخفية']])+
   collapsed('المظهر ونقاط الشرح','<div class="settings-controls"><label>المظهر<select id="theme-setting"><option value="dark"'+(prefTheme==='dark'?' selected':'')+'>داكن</option><option value="light"'+(prefTheme==='light'?' selected':'')+'>فاتح</option></select></label><label class="check"><input type="checkbox" id="help-setting" '+(prefHelp?'checked':'')+'> أظهر نقاط الشرح</label></div>','look')+
   collapsed('٣٠ خيارًا للخط','<div class="settings-controls"><label for="font-setting">اختر الخطين العربي والإنجليزي</label><select id="font-setting">'+rows+'</select></div><p class="font-sample">مشروع السرة تجريبي · الرصيد ١٬٢٥٠٫٠٠٠ د.ك<br><bdi dir="ltr" lang="en">Solid project · Sample balance 1,250.000</bdi></p>','font-options')
  };
@@ -166,13 +167,13 @@ function orgOther(role,view,variant){
    collapsed(isQuote?'طلبات العملاء':'الموافقات المطلوبة','<p>'+(isQuote?'هند تجريبي · تجديد مدخل الفيلا':'دفعة أعمال التشطيب · القسيمة ١٢')+'</p>'+links(role,[['افتح ملف العميل','record/surra']])+(isQuote?demoGuestIntake():'')+uploadBox(role,'surra:'+view),'work-items')+(isQuote?collapsed('رفع ملفات العميل',uploadBox(role,'surra:client-files'),'quote-uploads'):'')};
  }
  if(view==='admin')return {title:'الإدارة',primary:action(path(role,'permissions'),'افتح الصلاحيات','يفتح قائمة الأشخاص وكل الصلاحيات.'),body:
-  summary('الحسابات والإدارة',[['حسابات للاختبار',previewPeople.length.toLocaleString('ar-KW')]])+collapsed('إدارة الحسابات',managerQuick(role)+links(role,[['متابعة التشغيل','operations']]),'manage-accounts')+collapsed('أقسام المحاسب',links(role,[['مصروفات الشركة','expenses'],['الرواتب','salaries'],['مقاولو الباطن','contractors'],['الموردون','suppliers']]),'accountant-views')+collapsed('النسخ والاستعادة','<p>النسخ والاستعادة بيد المدير. اختر نسخة، وافحص بصمتها، ثم جرّب الاستعادة في مجلد منفصل قبل اعتمادها في التشغيل. هذا مثال للمعاينة.</p>','backup-preview')};
+  summary('الحسابات والإدارة',[['حسابات للاختبار',previewPeople.length.toLocaleString('ar-KW')]])+'<div class="quick">'+['switches','labels','clarification','partners','partner-grants','partner','assistant','confirm'].map(key=>demoLink(key,requestedFeatures[key][0])).join('')+'</div>'+collapsed('إدارة الحسابات',managerQuick(role)+links(role,[['متابعة التشغيل','operations']]),'manage-accounts')+collapsed('أقسام المحاسب',links(role,[['مصروفات الشركة','expenses'],['الرواتب','salaries'],['مقاولو الباطن','contractors'],['الموردون','suppliers']]),'accountant-views')+collapsed('النسخ والاستعادة','<p>النسخ والاستعادة بيد المدير. اختر نسخة، وافحص بصمتها، ثم جرّب الاستعادة في مجلد منفصل قبل اعتمادها في التشغيل. هذا مثال للمعاينة.</p>','backup-preview')};
  if(view==='permissions'){
   const account=/^\d+$/.test(variant||'')?previewPeople[Number(variant)]:null;
   const list=links(role,previewPeople.map(([name,job],index)=>[name,'permissions/'+index,job]));
   return {title:account?account.join(' · '):'الصلاحيات',primary:account?nextButton('راجع الصلاحيات','data-open','permission-list','يعرض صلاحيات هذا الحساب.'):nextButton('افتح قائمة الحسابات','data-open','people-list','اعرض الحسابات التجريبية واحدًا تلو الآخر.'),
    body:summary('إدارة الصلاحيات',[['الحسابات',previewPeople.length.toLocaleString('ar-KW')],['الصلاحيات المتاحة',previewPermissions.length.toLocaleString('ar-KW')]])+
-    (account?collapsed('الصلاحيات المتاحة',permissionsScreen(variant),'permission-list'):task('أضف حسابًا','staff')+collapsed('الأشخاص',list,'people-list'))+
+    demoLink('bulk','امنح صلاحية حسب الفئة')+(account?collapsed('الصلاحيات المتاحة',permissionsScreen(variant),'permission-list'):task('أضف حسابًا','staff')+collapsed('الأشخاص',list,'people-list'))+
     collapsed('صلاحيات المحاسب بالترتيب',links(role,[['عملاء المحاسب','home'],['مصروفات الشركة','expenses'],['الرواتب','salaries'],['مقاولو الباطن','contractors'],['الموردون','suppliers']])+
      '<ol class="accounting-grants">'+previewPermissions.filter(([,defaults])=>defaults[2]).map(([label])=>'<li>'+label+'</li>').join('')+'</ol>','accounting-list')};
  }
@@ -195,7 +196,7 @@ function orgOther(role,view,variant){
    links(role,[[item[1],'record/'+row.id+(view==='reports'?'/report':view==='notifications'?'/alerts':''),item[2]]])+(view==='notifications'?'':uploadBox(role,row.id+':'+view)),'section-list')};
 }
 function orgNav(role,view){
- return '<nav class="bank-nav" aria-label="القائمة الرئيسية">'+roleNavigation[role].map(link=>'<a href="'+path(role,link)+'"'+(link===(view==='record'?'home':view)?' aria-current="page"':'')+'>'+pict(({expenses:'money',contractors:'projects',suppliers:'clients',salaries:'money',tasks:'work',approvals:'work',settings:'admin'})[link]||link)+screens[link]+'</a>').join('')+'</nav>';
+ return '<nav class="bank-nav" aria-label="القائمة الرئيسية">'+roleNavigation[role].filter(link=>!demoState.disabled.has(link)).map(link=>'<a href="'+path(role,link)+'"'+(link===(view==='record'?'home':view)?' aria-current="page"':'')+'>'+pict(({expenses:'money',contractors:'projects',suppliers:'clients',salaries:'money',tasks:'work',approvals:'work',settings:'admin'})[link]||link)+screens[link]+'</a>').join('')+'</nav>';
 }
 function flowPanel(role,group,primary){
  if(!group)return null;
@@ -222,6 +223,7 @@ function orgScreen(role,view,variant,detail){
  const permitted=roleRecords[role].map(index=>records[index]);
  const rec=permitted.find(row=>row.id===variant)||permitted[0];
  const data=view==='home'?orgHome(role):view==='record'?orgRecord(role,rec,detail):orgOther(role,view,variant);
+ if(demoState.disabled.has(view))return '<main id="main" class="bank-main organized"><h1>القسم موقوف</h1><p>أوقف المدير هذا القسم في جلسة المعاينة.</p>'+action(path(role,'home'),'ارجع إلى الرئيسية','يعود إلى الأقسام المتاحة.')+'</main>'+orgNav(role,view);
  const flow=flowPanel(role,stageForm);
  return '<main id="main" class="bank-main organized"><div class="page-head"><div><h1>'+data.title+'</h1>'+(data.desc?'<p>'+data.desc+'</p>':'')+'</div>'+(flow?.primary||data.primary)+'</div>'+
   (flow?.body||'')+data.body+'<p class="notice screen-help">معاينة تصميم · بيانات تجريبية</p></main>'+orgNav(role,view);
