@@ -72,7 +72,7 @@ function orgHome(role){
  const rest=finished.length?collapsed('المشاريع المنتهية',links(role,roleRecordRows(role,finished)),'finished','التسليمات السابقة'):'';
  if(role==='manager')return {
   title:'الرئيسية',primary:nextButton('راجع طلبات عروض الأسعار','data-open','quotes','يفتح قائمة الطلبات أعلى الصفحة.'),
-  body:managerQuick(role)+
+  body:demoLink('manager-actions','افتح إجراءات المدير')+managerQuick(role)+
    collapsed('طلبات عروض الأسعار',links(role,[['هند تجريبي','work','طلب تجديد المدخل']]),'quotes','طلب جديد')+
    collapsed('الموافقات المطلوبة',links(role,[['دفعة أعمال التشطيب','approvals','بانتظار اعتماد المدير']]),'decisions','موافقة واحدة')+list+rest
  };
