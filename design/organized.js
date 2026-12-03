@@ -25,11 +25,13 @@ const demoUploads=new Map();
 const docAsset='assets/documents/';
 const download=(name,file)=>'<a class="quiet" href="'+docAsset+file+'" download>'+name+'</a>';
 const offerDownloads=()=>'<div class="quick">'+download('نزّل العرض بصيغة المستند المحمول','surra-offer.pdf')+download('نزّل العرض بصيغة وورد','surra-offer.docx')+'</div>';
-function uploadBox(rec) {
- const uploads=demoUploads.get(rec.id)||[];
- return '<label class="demo-upload">أضف ملفًا محليًا<span class="file-caption">اختر ملفًا</span><input class="journey-file" type="file" data-manager-upload="'+rec.id+'"></label>'+
-  uploads.map(({name,url})=>'<p><a href="'+url+'" download="'+safe(name)+'">'+safe(name)+'</a></p>').join('')+
-  '<p>يبقى الملف خاصًا بالمدير في هذه الجلسة التجريبية.</p>';
+function uploadBox(role, item) {
+ if(role==='client')return '';
+ const key=role+':'+item;
+ return '<div class="item-files" data-file-item="'+safe(key)+'"><label class="demo-upload">أرفق ملفًا بهذا البند<span class="file-caption">اختر ملفًا</span><input class="journey-file" type="file" data-item-upload multiple></label><div class="file-entries">'+uploadedFiles(key)+'</div></div>';
+}
+function uploadedFiles(key) {
+ return (demoUploads.get(key)||[]).map(({name,url},index)=>'<p class="file-entry"><a href="'+url+'" download="'+safe(name)+'">'+safe(name)+'</a><button class="quiet" type="button" data-remove-file="'+index+'">أزل المرفق</button></p>').join('');
 }
 let stageForm=null;
 let prefFont=Number(localStorage.getItem('solid-demo-font'));
@@ -55,8 +57,8 @@ function nextButton(label,attribute,value,why){
 function taskPrimary(label,kind){
  return nextButton(label,'data-task',kind,'يفتح الخطوة التالية داخل الصفحة.');
 }
-function financeLine({title='دفعة مرحلة تجريبية',plot='القسيمة ١٢',by='عمر تجريبي',date='٣ ديسمبر ٢٠٢٦',total='١٢٬٠٠٠٫٠٠٠',spent='٤٬٥٠٠٫٠٠٠',remaining='٧٬٥٠٠٫٠٠٠',due='١٬٢٥٠٫٠٠٠'}={}){
- return '<article class="finance-line"><h3>'+title+'</h3><p>'+plot+' · '+date+' · سجّلها '+by+'</p><dl>'+[['الإجمالي',total],['المنصرف',spent],['المتبقي',remaining],['المستحق',due]].map(([label,value])=>'<div><dt>'+label+'</dt><dd>'+value+' د.ك</dd></div>').join('')+'</dl></article>';
+function financeLine({attachment='',title='دفعة مرحلة تجريبية',plot='القسيمة ١٢',by='عمر تجريبي',date='٣ ديسمبر ٢٠٢٦',total='١٢٬٠٠٠٫٠٠٠',spent='٤٬٥٠٠٫٠٠٠',remaining='٧٬٥٠٠٫٠٠٠',due='١٬٢٥٠٫٠٠٠'}={}){
+ return '<article class="finance-line"><h3>'+title+'</h3><p>'+plot+' · '+date+' · سجّلها '+by+'</p><dl>'+[['الإجمالي',total],['المنصرف',spent],['المتبقي',remaining],['المستحق',due]].map(([label,value])=>'<div><dt>'+label+'</dt><dd>'+value+' د.ك</dd></div>').join('')+'</dl>'+attachment+'</article>';
 }
 const roleRecordRows=(role,list)=>list.map(rec=>[role==='manager'||role==='accountant'?rec.client:rec.plot,'record/'+rec.id,rec.reference+' · '+rec.phase]);
 function managerQuick(role){
@@ -90,16 +92,17 @@ function orgRecord(role,rec,variant){
  }
  const managerActions=role==='manager'?'<div class="quick org-quick">'+task('اكتب تقريرًا للمهندس','engineer-report')+task('اكتب ملاحظة للمحاسب','accountant-note')+'</div>':'';
  const quick=managerActions+(isAccountant?'<div class="quick org-quick">'+task('سجّل مصروفًا للعميل','client-expense')+'</div>':'');
- const report=collapsed('التقارير','<p>تقرير أعمال الهيكل تجريبي · ٢ ديسمبر ٢٠٢٦</p><p>تقرير تقدم التشطيب تجريبي · ٣ ديسمبر ٢٠٢٦</p>','record-reports');
- const drawings=collapsed('المخططات','<p>مخطط الدور الأرضي تجريبي · النسخة المعتمدة</p>','record-drawings');
- const info=collapsed('بيانات المشروع','<p>'+rec.reference+' · '+rec.area+' · '+rec.phase+'</p>','record-info');
- const payments=finance.includes(role)||role==='manager'?collapsed(isAccountant?'الحسابات والدفعات':'الدفعات',financeLine({plot:rec.reference}),'record-payments'):'';
- const contracts=collapsed('العقود','<p>عقد '+rec.reference+' تجريبي · وثيقة معتمدة</p>','record-contracts');
+ const file=(item)=>uploadBox(role,rec.id+':'+item);
+ const report=collapsed('التقارير','<p>تقرير أعمال الهيكل تجريبي · ٢ ديسمبر ٢٠٢٦</p>'+file('structure-report')+'<p>تقرير تقدم التشطيب تجريبي · ٣ ديسمبر ٢٠٢٦</p>'+file('finishing-report'),'record-reports');
+ const drawings=collapsed('المخططات','<p>مخطط الدور الأرضي تجريبي · النسخة المعتمدة</p>'+file('plan'),'record-drawings');
+ const info=collapsed('بيانات المشروع','<p>'+rec.reference+' · '+rec.area+' · '+rec.phase+'</p>'+file('info'),'record-info');
+ const payments=finance.includes(role)||role==='manager'?collapsed(isAccountant?'الحسابات والدفعات':'الدفعات',financeLine({plot:rec.reference,attachment:file('payment')}),'record-payments'):'';
+ const contracts=collapsed('العقود','<p>عقد '+rec.reference+' تجريبي · وثيقة معتمدة</p>'+file('contract'),'record-contracts');
  const localAlerts=collapsed('إشعارات المشروع','<p>موعد فحص أعمال '+rec.phase+' · '+rec.reference+'</p>','record-alerts');
  const data=isAccountant?info+payments+contracts+report+drawings:report+drawings+info+contracts+payments;
  return {title:(role==='manager'||isAccountant)?rec.client:rec.plot,desc:rec.reference+' · '+rec.area,
   primary:taskPrimary(mainTask[role],'record'),
-  body:summary(isEngineer?'التقارير والمطلوب':isAccountant?'الحسابات':'ملخص المشروع',summaryFields)+quick+data+(role==='manager'?collapsed('عروض الأسعار',demoOffers.has(rec.id)?'<p>'+safe(demoOffers.get(rec.id))+'</p>'+offerDownloads():'<p>لا توجد عروض محفوظة في هذه الجلسة.</p>', 'record-offers')+collapsed('ملفات العميل',uploadBox(rec),'record-uploads'):'')+localAlerts,
+  body:summary(isEngineer?'التقارير والمطلوب':isAccountant?'الحسابات':'ملخص المشروع',summaryFields)+quick+data+(role==='manager'?collapsed('عروض الأسعار',(demoOffers.has(rec.id)?'<p>'+safe(demoOffers.get(rec.id))+'</p>'+offerDownloads():'<p>لا توجد عروض محفوظة في هذه الجلسة.</p>')+file('offer'), 'record-offers')+collapsed('ملفات العميل',file('client-files'),'record-uploads'):'')+localAlerts,
   open:variant==='alerts'?'record-alerts':variant==='report'?'record-reports':undefined};
 }
 function orgSettings(role){
@@ -110,10 +113,10 @@ function orgSettings(role){
   collapsed('٣٠ خيارًا للخط','<div class="settings-controls"><label for="font-setting">اختر الخطين العربي والإنجليزي</label><select id="font-setting">'+rows+'</select></div><p class="font-sample">مشروع السرة تجريبي · الرصيد ١٬٢٥٠٫٠٠٠ د.ك<br><bdi dir="ltr" lang="en">Solid project · Sample balance 1,250.000</bdi></p>','font-options')
  };
 }
-function postedLines(direction){
+function postedLines(role,direction){
  const label=direction==='in'?'إيرادات الشركة':'مصروفات الشركة';
- return demoMovements.filter(row=>row.direction===direction).map(row=>financeLine({
-  title:safe(row.text),plot:label,total:row.amount,spent:direction==='out'?row.amount:'٠٫٠٠٠',remaining:'٠٫٠٠٠',due:'٠٫٠٠٠',
+ return demoMovements.filter(row=>row.direction===direction).map((row,index)=>financeLine({
+  title:safe(row.text),attachment:uploadBox(role, 'company-entry:'+direction+':'+index),plot:label,total:row.amount,spent:direction==='out'?row.amount:'٠٫٠٠٠',remaining:'٠٫٠٠٠',due:'٠٫٠٠٠',
  })).join('');
 }
 function balanceFor(direction){
@@ -127,11 +130,11 @@ function accountingSection(role,view){
  const descriptor={expenses:['مصروفات الشركة','أضف حركة للشركة','الحركات المالية'],salaries:['الرواتب','افتح قائمة الرواتب','رواتب جميع الموظفين'],contractors:['مقاولو الباطن','افتح قائمة المقاولين','المقاولون والمشاريع'],suppliers:['الموردون','افتح قائمة الموردين','الموردون والقسائم']}[view];
  const [title,next,listTitle]=descriptor;
  const content={
-  expenses:()=>collapsed('الوارد',financeLine({title:'دخل أعمال صيانة تجريبي',plot:'دخل الشركة العام',total:'٢٬٠٠٠٫٠٠٠',spent:'٠٫٠٠٠',remaining:'٢٬٠٠٠٫٠٠٠',due:'٠٫٠٠٠'})+postedLines('in')+'<p>تظهر الحركة الواردة تلقائيًا ضمن إيرادات الشركة في مثال المعاينة.</p>')+
-   collapsed('الصادر',financeLine({title:'إيجار المكتب تجريبي',plot:'مصروفات الشركة العامة',total:'٧٥٠٫٠٠٠',spent:'٧٥٠٫٠٠٠',remaining:'٠٫٠٠٠',due:'٠٫٠٠٠'})+postedLines('out')+'<p>تظهر الحركة الصادرة تلقائيًا ضمن مصروفات الشركة في مثال المعاينة.</p>'),
-  salaries:()=>[['سالم تجريبي','المدير'],['يوسف تجريبي','المهندس'],['عمر تجريبي','المحاسب'],['مريم تجريبي','المهندس']].map(([name,job])=>collapsed(name,financeLine({title:'راتب '+name,plot:'رواتب الشركة · '+job,total:'٩٠٠٫٠٠٠',spent:'٦٠٠٫٠٠٠',remaining:'٣٠٠٫٠٠٠',due:'٣٠٠٫٠٠٠'}),undefined,job)).join(''),
-  contractors:()=>collapsed('مقاول تشطيبات تجريبي',collapsed('فيلا السرة تجريبي',financeLine({title:'دفعة تشطيب تجريبية',plot:'القسيمة ١٢ · أعمال التشطيب'})+task('سجّل دفعة مقاول','contractor-payment')+'<p>تظهر الدفعة المسجلة ضمن المصروفات في المعاينة.</p>')+collapsed('منزل بيان تجريبي',financeLine({title:'دفعة الهيكل تجريبية',plot:'القسيمة ٢١ · الهيكل'}))),
-  suppliers:()=>collapsed('مورد مواد تجريبي',financeLine({title:'توريد إسمنت تجريبي',plot:'القسيمة ١٢ · إسمنت',total:'١٬٨٠٠٫٠٠٠',spent:'١٬٠٠٠٫٠٠٠',remaining:'٨٠٠٫٠٠٠',due:'٨٠٠٫٠٠٠'})+task('سجّل دفعة مورد','supplier-payment'))
+  expenses:()=>collapsed('الوارد',financeLine({attachment:uploadBox(role,'company-in'),title:'دخل أعمال صيانة تجريبي',plot:'دخل الشركة العام',total:'٢٬٠٠٠٫٠٠٠',spent:'٠٫٠٠٠',remaining:'٢٬٠٠٠٫٠٠٠',due:'٠٫٠٠٠'})+postedLines(role,'in')+'<p>تظهر الحركة الواردة تلقائيًا ضمن إيرادات الشركة في مثال المعاينة.</p>')+
+   collapsed('الصادر',financeLine({attachment:uploadBox(role,'company-out'),title:'إيجار المكتب تجريبي',plot:'مصروفات الشركة العامة',total:'٧٥٠٫٠٠٠',spent:'٧٥٠٫٠٠٠',remaining:'٠٫٠٠٠',due:'٠٫٠٠٠'})+postedLines(role,'out')+'<p>تظهر الحركة الصادرة تلقائيًا ضمن مصروفات الشركة في مثال المعاينة.</p>'),
+  salaries:()=>[['سالم تجريبي','المدير'],['يوسف تجريبي','المهندس'],['عمر تجريبي','المحاسب'],['مريم تجريبي','المهندس']].map(([name,job],index)=>collapsed(name,financeLine({attachment:uploadBox(role,'salary-'+index),title:'راتب '+name,plot:'رواتب الشركة · '+job,total:'٩٠٠٫٠٠٠',spent:'٦٠٠٫٠٠٠',remaining:'٣٠٠٫٠٠٠',due:'٣٠٠٫٠٠٠'}),undefined,job)).join(''),
+  contractors:()=>collapsed('مقاول تشطيبات تجريبي',collapsed('فيلا السرة تجريبي',financeLine({attachment:uploadBox(role,'contractor-surra'),title:'دفعة تشطيب تجريبية',plot:'القسيمة ١٢ · أعمال التشطيب'})+task('سجّل دفعة مقاول','contractor-payment')+'<p>تظهر الدفعة المسجلة ضمن المصروفات في المعاينة.</p>')+collapsed('منزل بيان تجريبي',financeLine({attachment:uploadBox(role,'contractor-bayan'),title:'دفعة الهيكل تجريبية',plot:'القسيمة ٢١ · الهيكل'}))),
+  suppliers:()=>collapsed('مورد مواد تجريبي',financeLine({attachment:uploadBox(role,'supplier-surra'),title:'توريد إسمنت تجريبي',plot:'القسيمة ١٢ · إسمنت',total:'١٬٨٠٠٫٠٠٠',spent:'١٬٠٠٠٫٠٠٠',remaining:'٨٠٠٫٠٠٠',due:'٨٠٠٫٠٠٠'})+task('سجّل دفعة مورد','supplier-payment'))
  }[view]();
  return {title,primary:view==='expenses'?taskPrimary(next,'company-entry'):nextButton(next,'data-open','accounting-list','يفتح القائمة في القسم نفسه.'),body:summary('الحسابات',view==='expenses'?[['الوارد',balanceFor('in')],['الصادر',balanceFor('out')]]:[['الإجمالي','١٢٬٠٠٠٫٠٠٠ د.ك'],['المنصرف','٤٬٥٠٠٫٠٠٠ د.ك'],['المتبقي','٧٬٥٠٠٫٠٠٠ د.ك'],['المستحق','١٬٢٥٠٫٠٠٠ د.ك']])+collapsed(listTitle,content,'accounting-list')};
 }
@@ -142,7 +145,7 @@ function orgOther(role,view,variant){
  if(view==='work'||view==='approvals'){
   const isQuote=view==='work';
   return {title:screens[view],primary:taskPrimary(isQuote?'جهّز عرض السعر':'راجع الموافقة',view),body:summary(isQuote?'طلبات الأسعار':'طلبات بانتظار القرار',[[isQuote?'طلبات جديدة':'مطلوب اعتمادها','١']])+
-   collapsed(isQuote?'طلبات العملاء':'الموافقات المطلوبة','<p>'+(isQuote?'هند تجريبي · تجديد مدخل الفيلا':'دفعة أعمال التشطيب · القسيمة ١٢')+'</p>'+links(role,[['افتح ملف العميل','record/surra']]),'work-items')+(isQuote?collapsed('رفع ملفات العميل',uploadBox(records[0]),'quote-uploads'):'')};
+   collapsed(isQuote?'طلبات العملاء':'الموافقات المطلوبة','<p>'+(isQuote?'هند تجريبي · تجديد مدخل الفيلا':'دفعة أعمال التشطيب · القسيمة ١٢')+'</p>'+links(role,[['افتح ملف العميل','record/surra']])+uploadBox(role,'surra:'+view),'work-items')+(isQuote?collapsed('رفع ملفات العميل',uploadBox(role,'surra:client-files'),'quote-uploads'):'')};
  }
  if(view==='admin')return {title:'الإدارة',primary:action(path(role,'permissions'),'افتح الصلاحيات','يفتح قائمة الأشخاص وكل الصلاحيات.'),body:
   summary('الحسابات والإدارة',[['حسابات للاختبار',previewPeople.length.toLocaleString('ar-KW')]])+collapsed('إدارة الحسابات',managerQuick(role),'manage-accounts')+collapsed('أقسام المحاسب',links(role,[['مصروفات الشركة','expenses'],['الرواتب','salaries'],['مقاولو الباطن','contractors'],['الموردون','suppliers']]),'accountant-views')+collapsed('النسخ والاستعادة','<p>النسخ والاستعادة بيد المدير. اختر نسخة، وافحص بصمتها، ثم جرّب الاستعادة في مجلد منفصل قبل اعتمادها في التشغيل. هذا مثال للمعاينة.</p>','backup-preview')};
@@ -171,7 +174,7 @@ function orgOther(role,view,variant){
  return {title:screens[view],primary:nextButton('افتح '+item[0],'data-open','section-list','يفتح القائمة داخل هذا القسم.'),body:
   summary(screens[view],[['المشروع',row.reference],[view==='money'?'المستحق':'السجلات الجديدة',view==='money'?'١٬٢٥٠٫٠٠٠ د.ك':'١']])+
   collapsed(item[0],(view==='money'?financeLine({plot:row.reference}):'')+
-   links(role,[[item[1],'record/'+row.id+(view==='reports'?'/report':view==='notifications'?'/alerts':''),item[2]]]),'section-list')};
+   links(role,[[item[1],'record/'+row.id+(view==='reports'?'/report':view==='notifications'?'/alerts':''),item[2]]])+(view==='notifications'?'':uploadBox(role,row.id+':'+view)),'section-list')};
 }
 function orgNav(role,view){
  return '<nav class="bank-nav" aria-label="القائمة الرئيسية">'+roleNavigation[role].map(link=>'<a href="'+path(role,link)+'"'+(link===(view==='record'?'home':view)?' aria-current="page"':'')+'>'+pict(({expenses:'money',contractors:'projects',suppliers:'clients',salaries:'money',tasks:'work',approvals:'work',settings:'admin'})[link]||link)+screens[link]+'</a>').join('')+'</nav>';
@@ -222,19 +225,30 @@ document.addEventListener('change',event=>{
  if(node.id==='font-setting'){prefFont=Number(node.value);localStorage.setItem('solid-demo-font',String(prefFont));orgPrefs();}
  if(node.id==='help-setting'){prefHelp=node.checked;localStorage.setItem('solid-demo-help',prefHelp?'yes':'no');orgPrefs();}
  if(node.id==='theme-setting'){prefTheme=node.value;localStorage.setItem('solid-demo-theme',prefTheme);orgPrefs();syncTheme();}
- if(node.dataset.managerUpload&&node.files.length&&root.dataset.role==='manager'){
-  const record=node.dataset.managerUpload;
-  const entries=demoUploads.get(record)||[];
-  const file=node.files[0];
-  entries.push({name:file.name,url:URL.createObjectURL(file)});
-  demoUploads.set(record,entries);
-  const section=node.closest('details').id;
-  render();
-  focusOpen(section);
+ if(node.hasAttribute('data-item-upload')){
+  const area=node.closest('[data-file-item]'),key=area.dataset.fileItem;
+  if(!key.startsWith(root.dataset.role+':')||root.dataset.role==='client')return;
+  const entries=demoUploads.get(key)||[];
+  for(const file of node.files)entries.push({name:file.name,url:URL.createObjectURL(file)});
+  demoUploads.set(key,entries);
+  area.querySelector('.file-entries').innerHTML=uploadedFiles(key);
+  node.value='';
+  return;
  }
  if(node.classList.contains('journey-file'))node.previousElementSibling.textContent=node.files.length?'تم اختيار ملف':'اختر ملفًا';
 });
 document.addEventListener('click',event=>{
+ const remove=event.target.closest('[data-remove-file]');
+ if(remove){
+  const area=remove.closest('[data-file-item]'), key=area.dataset.fileItem;
+  const entries=demoUploads.get(key);
+  if(!key.startsWith(root.dataset.role+':')||!entries)return;
+  const [file]=entries.splice(Number(remove.dataset.removeFile),1);
+  if(file)URL.revokeObjectURL(file.url);
+  area.querySelector('.file-entries').innerHTML=uploadedFiles(key);
+  area.querySelector('input').focus();
+  return;
+ }
  const open=event.target.closest('[data-open]');if(open){focusOpen(open.dataset.open);return;}
  const task=event.target.closest('[data-task]');
  if(task){stageForm={kind:task.dataset.task,label:task.dataset.taskLabel||task.textContent.trim(),step:'edit'};render(true);return;}

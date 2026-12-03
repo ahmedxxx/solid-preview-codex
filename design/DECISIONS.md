@@ -6,3 +6,4 @@
 - تظهر الحركات والحسابات المضافة في جلسة المعاينة فقط — default, pending Ahmed.
 - المعاينة تعرض تنزيل نماذج العرض بصيغتي المستند المحمول ووورد. يُسجل عنوان العرض التجريبي في ملف العميل بعد المحاكاة، وتبقى الملفات المرفوعة محليًا خاصة بحساب المدير في المعاينة — default, pending Ahmed.
 - النسخ والاستعادة تحت إدارة المدير. تُفحص البصمة ثم تُجرّب الاستعادة في مكان منفصل قبل اعتمادها. المعاينة تشرح الخطوات فقط — default, pending Ahmed.
+- Attachments are scoped to the editable item and role in this preview. The client portal serves its own published sample downloads. Added files stay in the browser session — default, pending Ahmed.
