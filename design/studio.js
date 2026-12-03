@@ -19,9 +19,13 @@ const studioGroups=[
  ['أدوات المكتب',[['التنبيهات','notifications'],['البحث','search'],['المعاينات','roles']]]
 ];
 const countAr=n=>n.toLocaleString('ar-KW');
+const studioRoleMenu=role=>[
+ [roles[role].name,roleNavigation[role].map(route=>[screens[route],route])],
+ ['المعاينة',[['الإعدادات','settings'],['اختر حسابًا تجريبيًا','roles']]],
+];
 const studioLinks=(role,rows)=>'<ul class="studio-links">'+rows.map(([label,route])=>'<li><a href="'+(route==='roles'?'#/':path(role,route))+'">'+safe(label)+'</a></li>').join('')+'</ul>';
 function studioOffice(role){
- return studioGroups.map(([title,items])=>collapsed(title,studioLinks(role,items))).join('');
+ return (role==='manager'?studioGroups:studioRoleMenu(role)).map(([title,items])=>collapsed(title,studioLinks(role,items))).join('');
 }
 function studioHome(role){
  const open=roleRecords[role].map(i=>records[i]).filter(r=>r.completion<100);
@@ -69,5 +73,5 @@ document.addEventListener('click',event=>{
   prefTheme=prefTheme==='dark'?'light':'dark';
   localStorage.setItem('solid-demo-theme',prefTheme);
   render();
- }else if(root.dataset.role==='manager')studioDialog('manager',control.dataset.dialog);
+ }else if(roles[root.dataset.role])studioDialog(root.dataset.role,control.dataset.dialog);
 });

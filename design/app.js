@@ -19,7 +19,13 @@ function help(label,body){
 }
 const action=(href,label,description)=>'<div class="action"><a class="primary" href="'+href+'">'+label+'</a>'+help(label,description)+'</div>';
 function header(r,role,view,variant){
- if(role==='manager')return '<header class="top studio-top"><div class="top-inner"><a href="'+path(role,'home')+'" aria-label="سوليد">'+logo('bilingual','studio-logo')+'</a><div class="studio-header-tools"><button type="button" class="quiet" data-preview-theme aria-label="تبديل المظهر">'+(prefTheme==='dark'?'☼':'◐')+'</button><button type="button" class="quiet" data-dialog="menu">القائمة</button></div></div></header>';
+ if(r){
+  const notices=path(role,view==='record'?'record/'+variant+'/alerts':'notifications');
+  const theme='<button type="button" class="quiet" data-preview-theme aria-label="تبديل المظهر">'+(prefTheme==='dark'?'☼':'◐')+'</button>';
+  const menu='<button type="button" class="quiet" data-dialog="menu">القائمة</button>';
+  const bellLink=role==='manager'&&view==='home'?'':'<a class="quiet" aria-label="الإشعارات" href="'+notices+'">'+bell+'</a>';
+  return '<header class="top studio-top"><div class="top-inner"><a href="'+path(role,'home')+'" aria-label="سوليد">'+logo('bilingual','studio-logo')+'</a><div class="studio-header-tools">'+bellLink+theme+menu+'</div></div></header>';
+ }
  return '<header class="top"><div class="top-inner"><div class="top-group"><a href="#/" aria-label="معاينة سوليد">'+logo('bilingual','desktop-logo')+logo('ar','mobile-logo')+'</a><span class="role-label">'+(r?'حساب '+r.name+' · '+r.person:'معاينة التصميم')+'</span></div><div class="tools">'+(r?'<a class="bell" aria-label="الإشعارات" href="'+path(role,view==='record'?'record/'+variant+'/alerts':'notifications')+'">'+bell+'</a>'+help('الإشعارات','يفتح قائمة الإشعارات لهذا الحساب من الأحدث إلى الأقدم.'):'')+'<a href="#/">الأدوار</a>'+help('الأدوار','يفتح قائمة الأدوار التجريبية. لا يغيّر أي حساب فعلي.')+''+(r?'<a href="'+path(role,'settings')+'">الإعدادات</a>':'')+''+help('المظهر','يغيّر ألوان المعاينة فقط. محتوى الشاشات يظل كما هو.')+'</div></div></header>';
 }
 const project='فيلا السرة تجريبي';

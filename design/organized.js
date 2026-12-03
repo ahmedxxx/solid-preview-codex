@@ -79,7 +79,7 @@ function orgHome(role){
  const list=collapsed(listTitle,links(role,roleRecordRows(role,current))+(clientList?demoClients.map(name=>'<p>'+safe(name)+'</p>').join(''):''),'current',current.length===1?'سجل واحد':current.length===2?'سجلان':'');
  const rest=finished.length?collapsed('المشاريع المنتهية',links(role,roleRecordRows(role,finished)),'finished','التسليمات السابقة'):'';
  if(role==='manager')return studioHome(role);
- return {title:'الرئيسية',primary:nextButton(clientList?'افتح قائمة العملاء':'افتح المشاريع الجارية','data-open','current','يفتح القائمة دون مغادرة الرئيسية.'),body:list+rest+(role==='subcontractor'?demoLink('early','تنبيه الدفعة المبكرة'):role==='accountant'?'<div class="quick">'+['bank','marks','outside','custody','partners','expense','due'].map(key=>demoLink(key,requestedFeatures[key][0])).join('')+'</div>':'')};
+ return {title:'حساب '+roles[role].name,desc:roles[role].person,primary:nextButton(clientList?'افتح قائمة العملاء':'افتح المشاريع الجارية','data-open','current','يفتح القائمة دون مغادرة الرئيسية.'),body:list+rest+(role==='subcontractor'?demoLink('early','تنبيه الدفعة المبكرة'):role==='accountant'?'<div class="quick">'+['bank','marks','outside','custody','partners','expense','due'].map(key=>demoLink(key,requestedFeatures[key][0])).join('')+'</div>':'')};
 }
 function orgRecord(role,rec,variant){
  const isEngineer=role==='engineer',isAccountant=role==='accountant';
@@ -229,7 +229,7 @@ function orgScreen(role,view,variant,detail){
  const data=view==='home'?orgHome(role):view==='record'?orgRecord(role,rec,detail):(role==='manager'&&studioPage(role,view))||orgOther(role,view,variant);
  if(demoState.disabled.has(view))return '<main id="main" class="bank-main organized"><h1>القسم موقوف</h1><p>أوقف المدير هذا القسم في جلسة المعاينة.</p>'+action(path(role,'home'),'ارجع إلى الرئيسية','يعود إلى الأقسام المتاحة.')+'</main>'+orgNav(role,view);
  const flow=flowPanel(role,stageForm);
- return '<main id="main" class="bank-main organized'+(role==='manager'&&view==='home'?' studio-home':'')+'"><div class="page-head"><div><h1>'+data.title+'</h1>'+(data.desc?'<p>'+data.desc+'</p>':'')+'</div>'+(flow?.primary||data.primary||'<div class="studio-head-actions"><a class="quiet" href="'+path(role,'search')+'">بحث</a><a class="quiet" href="'+path(role,'notifications')+'">'+bell+'<span class="sr-only">التنبيهات</span></a></div>')+'</div>'+
+ return '<main id="main" class="bank-main organized studio-workspace'+(view==='home'?' studio-home':'')+'"><div class="page-head"><div><h1>'+data.title+'</h1>'+(data.desc?'<p>'+data.desc+'</p>':'')+'</div>'+(flow?.primary||data.primary||'<div class="studio-head-actions"><a class="quiet" href="'+path(role,'search')+'">بحث</a><a class="quiet" href="'+path(role,'notifications')+'">'+bell+'<span class="sr-only">التنبيهات</span></a></div>')+'</div>'+
   (flow?.body||'')+data.body+'<p class="notice screen-help">معاينة تصميم · بيانات تجريبية</p></main>'+orgNav(role,view);
 }
 function orgPrefs(){

@@ -401,3 +401,8 @@ html[data-help=yes] :is(.quick, .org-quick, .actions) > .action > :is(a, button)
 .studio-links li+li{margin-top:5px}
 .sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
 @media(max-width:520px){.studio-action-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.studio-card{padding:13px}.studio-logo{width:116px}.studio-home .page-head{display:flex;gap:10px}.studio-head-actions{flex:none}.studio-head-actions .quiet{padding-inline:8px}.studio-action-grid .help{position:absolute;inset-inline-end:0;inset-block-start:0}}
+
+.studio-workspace{max-width:990px}
+.studio-header-tools .quiet{min-width:44px}
+.studio-header-tools svg{width:20px;height:20px}
+:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
