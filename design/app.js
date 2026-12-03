@@ -19,20 +19,22 @@ function help(label,body){
 }
 const action=(href,label,description)=>'<div class="action"><a class="primary" href="'+href+'">'+label+'</a>'+help(label,description)+'</div>';
 function header(r,role,view,variant){
- return '<header class="top"><div class="top-inner"><div class="top-group"><a href="#/" aria-label="معاينة سوليد">'+logo('bilingual','desktop-logo')+logo('symbol','mobile-logo')+'</a><span class="role-label">'+(r?'حساب '+r.name+' · '+r.person:'معاينة التصميم')+'</span></div><div class="tools">'+(r?'<a class="bell" aria-label="الإشعارات" href="'+path(role,view==='record'?'record/'+variant+'/alerts':'notifications')+'">'+bell+'</a>'+help('الإشعارات','يفتح قائمة الإشعارات لهذا الحساب من الأحدث إلى الأقدم.'):'')+'<a href="#/">الأدوار</a>'+help('الأدوار','يفتح قائمة الأدوار التجريبية. لا يغيّر أي حساب فعلي.')+''+(r?'<a href="'+path(role,'settings')+'">الإعدادات</a>':'')+''+help('المظهر','يغيّر ألوان المعاينة فقط. محتوى الشاشات يظل كما هو.')+'</div></div></header>';
+ return '<header class="top"><div class="top-inner"><div class="top-group"><a href="#/" aria-label="معاينة سوليد">'+logo('bilingual','desktop-logo')+logo('ar','mobile-logo')+'</a><span class="role-label">'+(r?'حساب '+r.name+' · '+r.person:'معاينة التصميم')+'</span></div><div class="tools">'+(r?'<a class="bell" aria-label="الإشعارات" href="'+path(role,view==='record'?'record/'+variant+'/alerts':'notifications')+'">'+bell+'</a>'+help('الإشعارات','يفتح قائمة الإشعارات لهذا الحساب من الأحدث إلى الأقدم.'):'')+'<a href="#/">الأدوار</a>'+help('الأدوار','يفتح قائمة الأدوار التجريبية. لا يغيّر أي حساب فعلي.')+''+(r?'<a href="'+path(role,'settings')+'">الإعدادات</a>':'')+''+help('المظهر','يغيّر ألوان المعاينة فقط. محتوى الشاشات يظل كما هو.')+'</div></div></header>';
 }
 const project='فيلا السرة تجريبي';
 function panels(a,rows,b,groups){
  return '<div class="workspace"><section class="panel"><div class="panel-head"><h2>'+a+'</h2></div><ul class="list">'+rows.map(([name,desc,state,url,key])=>'<li><div><div class="row-title">'+(url?'<a href="'+url+'">'+name+'</a>':'<strong>'+name+'</strong>')+(key?help(name,key):'')+'</div><p>'+desc+'</p></div><span class="tag">'+state+'</span></li>').join('')+'</ul></section><section class="panel"><div class="panel-head"><h2>'+b+'</h2></div>'+groups.map(([name,description])=>'<details class="group"><summary>'+name+'</summary><p>'+description+'</p></details>').join('')+'</section></div>';
 }
 function entry(view){
+ if(view==='checklist')return checklistPage();
+ if(['public','guest-request','track'].includes(view))return publicPage(view);
  if(view==='login') return '<main class="entry auth-preview" id="main">'+logo('bilingual','entry-logo')+
   '<div class="page-head"><div><h1>تسجيل الدخول</h1><p>مثال لواجهة الدخول إلى سوليد.</p></div></div>'+
   '<section class="panel sample"><label for="demo-phone">رقم الهاتف التجريبي</label>'+help('رقم الهاتف','يحدد الحساب في شاشة الدخول الفعلية. الرقم هنا ثابت للمعاينة فقط.')+
   '<input id="demo-phone" dir="ltr" value="+96500000001" readonly>'+action('#/','افتح قائمة الأدوار','يفتح اختيار الدور التجريبي دون طلب رمز أو تسجيل دخول.')+'</section></main>';
  if(view==="review")return `<main class="entry" id="main"><div class="page-head"><h1>مراجعة الأسماء وتجميع الوظائف</h1>${action("#/","ارجع إلى الأدوار","يعود إلى قائمة الأدوار في المعاينة.")}</div>${review}</main>`;
 
- return '<main class="entry" id="main">'+logo('bilingual','entry-logo')+'<div class="page-head"><div><h1>معاينة واجهات سوليد</h1><p>اختر دورًا لمراجعة شاشاته. المعاينة تستخدم بيانات تجريبية.</p></div>'+action(path('manager','settings'),'جرّب الخطوط','يفتح إعدادات الخطوط في المعاينة.')+'</div><div class="role-grid">'+Object.entries(roles).map(([key,r])=>'<div class="panel"><a href="'+path(key,'home')+'" class="role-link"><strong>'+r.name+'</strong><p>'+r.summary+'</p></a></div>').join('')+'</div><p class="note"><a href="#/review">مراجعة الأسماء وتجميع الوظائف</a> · <a href="#/login">شاشة الدخول</a></p></main>';
+ return '<main class="entry" id="main">'+logo('bilingual','entry-logo')+'<div class="page-head identity-welcome"><div><h1>سوليد للتجارة العامة والمقاولات</h1><p>معاينة الواجهات · اختر دورًا لاستكشاف أعماله ببيانات تجريبية.</p></div>'+action(path('manager','settings'),'جرّب الخطوط','يفتح إعدادات الخطوط في المعاينة.')+'</div><div class="role-grid">'+Object.entries(roles).map(([key,r])=>'<div class="panel"><a href="'+path(key,'home')+'" class="role-link"><strong>'+r.name+'</strong><p>'+r.summary+'</p></a></div>').join('')+'</div><p class="note"><a href="#/review">مراجعة الأسماء وتجميع الوظائف</a> · <a href="#/checklist">قائمة التحقق</a> · <a href="#/public">الواجهة العامة</a> · <a href="#/login">شاشة الدخول</a></p></main>';
 }
 function syncTheme(){
  const light=doc.dataset.theme==='light',variant=light?'Ink':'Ivory';
@@ -58,6 +60,16 @@ function render(focus=false){
  root.innerHTML=header(roles[actualRole],actualRole,actualView,record)+(actualRole?orgScreen(actualRole,actualView,record,part):entry(section));
  root.dataset.route=location.hash;
  syncTheme();
+ const main=root.querySelector('main.organized');
+ if(main){
+  const head=main.querySelector('.page-head');
+  const next=head?.querySelector('.action');
+  const dashboard=main.querySelector(':scope > .record-summary');
+  if(dashboard&&next){
+   dashboard.after(next);
+   next.classList.add('section-next');
+  }
+ }
  if(focus)root.querySelector('main .primary')?.focus();
  else window.scrollTo(0,0);
  if(actualView==='record'&&part)focusOpen({alerts:'record-alerts',report:'record-reports',payments:'record-payments'}[part]);

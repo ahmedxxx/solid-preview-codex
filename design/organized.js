@@ -8,7 +8,7 @@ const records=[
  {id:'rumaithiya',client:'بدر تجريبي',plot:'منزل الرميثية تجريبي',reference:'القسيمة ٤٢',area:'الرميثية',phase:'تم التسليم'}
 ];
 const roleRecords={manager:[0,1,2],engineer:[0,1,2],accountant:[0,1,2],supplier:[0,1],subcontractor:[0,2],client:[0]};
-const screens={home:'الرئيسية',record:'ملف المشروع',work:'طلبات عروض الأسعار',approvals:'الموافقات',admin:'الإدارة',permissions:'الصلاحيات',settings:'الإعدادات',reports:'التقارير',tasks:'المهام',money:'كشف الحساب',expenses:'مصروفات الشركة',salaries:'الرواتب',contractors:'مقاولو الباطن',suppliers:'الموردون',notifications:'الإشعارات'};
+const screens={home:'الرئيسية',record:'ملف المشروع',work:'طلبات عروض الأسعار',approvals:'الموافقات',admin:'الإدارة',operations:'متابعة التشغيل',permissions:'الصلاحيات',settings:'الإعدادات',reports:'التقارير',tasks:'المهام',money:'كشف الحساب',expenses:'مصروفات الشركة',salaries:'الرواتب',contractors:'مقاولو الباطن',suppliers:'الموردون',notifications:'الإشعارات'};
 const finance=['accountant','supplier','subcontractor','client'];
 const roleNavigation={manager:['home','work','approvals','admin','settings'],engineer:['home','reports','tasks','settings'],accountant:['home','expenses','salaries','contractors','suppliers'],supplier:['home','money','reports','settings'],subcontractor:['home','money','reports','settings'],client:['home','money','reports','settings']};
 const mainTask={manager:'اكتب تقريرًا للعميل',engineer:'إنشاء تقرير',accountant:'سجّل دفعة',supplier:'اطلب دفعة',subcontractor:'أرسل مستخلصًا',client:'اطلب تعديلًا'};
@@ -72,7 +72,7 @@ function orgHome(role){
  const rest=finished.length?collapsed('المشاريع المنتهية',links(role,roleRecordRows(role,finished)),'finished','التسليمات السابقة'):'';
  if(role==='manager')return {
   title:'الرئيسية',primary:nextButton('راجع طلبات عروض الأسعار','data-open','quotes','يفتح قائمة الطلبات أعلى الصفحة.'),
-  body:summary('العملاء والحسابات',[['عملاء نشطون','٢'],['حسابات تجريبية','٨'],['طلبات للمراجعة','٢']])+managerQuick(role)+
+  body:managerQuick(role)+
    collapsed('طلبات عروض الأسعار',links(role,[['هند تجريبي','work','طلب تجديد المدخل']]),'quotes','طلب جديد')+
    collapsed('الموافقات المطلوبة',links(role,[['دفعة أعمال التشطيب','approvals','بانتظار اعتماد المدير']]),'decisions','موافقة واحدة')+list+rest
  };
@@ -91,7 +91,12 @@ function orgRecord(role,rec,variant){
    collapsed('إشعارات مشروعي','<p>أضيف تقرير تقدم التشطيب إلى المشروع.</p>','record-alerts')};
  }
  const managerActions=role==='manager'?'<div class="quick org-quick">'+task('اكتب تقريرًا للمهندس','engineer-report')+task('اكتب ملاحظة للمحاسب','accountant-note')+'</div>':'';
- const quick=managerActions+(isAccountant?'<div class="quick org-quick">'+task('سجّل مصروفًا للعميل','client-expense')+'</div>':'');
+ const shortcuts='<div class="quick org-quick">'+
+  '<button class="quiet" type="button" data-open="record-reports">افتح التقارير</button>'+
+  '<button class="quiet" type="button" data-open="record-drawings">افتح المخططات</button>'+
+  '<button class="quiet" type="button" data-open="record-contracts">افتح العقود</button></div>';
+ const fieldActions=isEngineer?'<div class="quick org-quick">'+task('اطلب دفعة مرحلة','stage-payment')+'</div>':role==='subcontractor'?'<div class="quick org-quick">'+task('اطلب مواد للمشروع','material-request')+task('أضف تقرير موقع','trade-report')+'</div>':'';
+ const quick=shortcuts+managerActions+fieldActions+(isAccountant?'<div class="quick org-quick">'+task('سجّل مصروفًا للعميل','client-expense')+'</div>':'');
  const file=(item)=>uploadBox(role,rec.id+':'+item);
  const report=collapsed('التقارير','<p>تقرير أعمال الهيكل تجريبي · ٢ ديسمبر ٢٠٢٦</p>'+file('structure-report')+'<p>تقرير تقدم التشطيب تجريبي · ٣ ديسمبر ٢٠٢٦</p>'+file('finishing-report'),'record-reports');
  const drawings=collapsed('المخططات','<p>مخطط الدور الأرضي تجريبي · النسخة المعتمدة</p>'+file('plan'),'record-drawings');
@@ -141,14 +146,27 @@ function accountingSection(role,view){
 const byTarget={manager:'work',engineer:'reports',accountant:'expenses',supplier:'money',subcontractor:'money',client:'reports'};
 function orgOther(role,view,variant){
  if(view==='settings')return orgSettings(role);
+ if(view==='operations'){
+  const blocks=[
+   ['inventory','المشتريات والمخزون','طلب إسمنت للقسيمة ١٢ · رصيد المخزن ٤٠ كيسًا · مطلوب مراجعة','سجّل طلب شراء'],
+   ['cheques','الشيكات والعهد','شيك توريد تجريبي · بانتظار التحصيل · عهدة مهندس الموقع ١٥٠٫٠٠٠ د.ك.','راجع الشيك أو العهدة'],
+   ['handover','التسليم والضمان والصيانة','معاينة مدخل الفيلا · مطلوب قبل التسليم · متابعة ضمان تجريبية','سجّل ملاحظة تسليم'],
+   ['leads','متابعة العملاء المحتملين','هند تجريبي · طلب تسعير · الموعد التالي ٤ ديسمبر','سجّل متابعة'],
+   ['messages','رسائل الفريق','تقرير التشطيب · موجّه إلى يوسف تجريبي','اكتب رسالة داخلية'],
+   ['private','حسابات المدير الخاصة','حساب متابعة تجريبي · وارد ٥٠٠٫٠٠٠ د.ك. · صادر ١٥٠٫٠٠٠ د.ك. · صافي ٣٥٠٫٠٠٠ د.ك.','سجّل حركة خاصة'],
+  ];
+  return {title:screens.operations,primary:nextButton('افتح قائمة التشغيل','data-open','inventory','يفتح المشتريات والمخزون.'),body:
+   summary('متابعة التشغيل',[['طلب شراء','١'],['تسليم للمراجعة','١'],['متابعة عميل','١']])+
+   blocks.map(([id,label,text,verb])=>collapsed(label,'<p>'+text+'</p>'+task(verb,id)+uploadBox(role,'operations:'+id),id)).join('')};
+ }
  if(['expenses','salaries','contractors','suppliers'].includes(view))return accountingSection(role,view);
  if(view==='work'||view==='approvals'){
   const isQuote=view==='work';
   return {title:screens[view],primary:taskPrimary(isQuote?'جهّز عرض السعر':'راجع الموافقة',view),body:summary(isQuote?'طلبات الأسعار':'طلبات بانتظار القرار',[[isQuote?'طلبات جديدة':'مطلوب اعتمادها','١']])+
-   collapsed(isQuote?'طلبات العملاء':'الموافقات المطلوبة','<p>'+(isQuote?'هند تجريبي · تجديد مدخل الفيلا':'دفعة أعمال التشطيب · القسيمة ١٢')+'</p>'+links(role,[['افتح ملف العميل','record/surra']])+uploadBox(role,'surra:'+view),'work-items')+(isQuote?collapsed('رفع ملفات العميل',uploadBox(role,'surra:client-files'),'quote-uploads'):'')};
+   collapsed(isQuote?'طلبات العملاء':'الموافقات المطلوبة','<p>'+(isQuote?'هند تجريبي · تجديد مدخل الفيلا':'دفعة أعمال التشطيب · القسيمة ١٢')+'</p>'+links(role,[['افتح ملف العميل','record/surra']])+(isQuote?demoGuestIntake():'')+uploadBox(role,'surra:'+view),'work-items')+(isQuote?collapsed('رفع ملفات العميل',uploadBox(role,'surra:client-files'),'quote-uploads'):'')};
  }
  if(view==='admin')return {title:'الإدارة',primary:action(path(role,'permissions'),'افتح الصلاحيات','يفتح قائمة الأشخاص وكل الصلاحيات.'),body:
-  summary('الحسابات والإدارة',[['حسابات للاختبار',previewPeople.length.toLocaleString('ar-KW')]])+collapsed('إدارة الحسابات',managerQuick(role),'manage-accounts')+collapsed('أقسام المحاسب',links(role,[['مصروفات الشركة','expenses'],['الرواتب','salaries'],['مقاولو الباطن','contractors'],['الموردون','suppliers']]),'accountant-views')+collapsed('النسخ والاستعادة','<p>النسخ والاستعادة بيد المدير. اختر نسخة، وافحص بصمتها، ثم جرّب الاستعادة في مجلد منفصل قبل اعتمادها في التشغيل. هذا مثال للمعاينة.</p>','backup-preview')};
+  summary('الحسابات والإدارة',[['حسابات للاختبار',previewPeople.length.toLocaleString('ar-KW')]])+collapsed('إدارة الحسابات',managerQuick(role)+links(role,[['متابعة التشغيل','operations']]),'manage-accounts')+collapsed('أقسام المحاسب',links(role,[['مصروفات الشركة','expenses'],['الرواتب','salaries'],['مقاولو الباطن','contractors'],['الموردون','suppliers']]),'accountant-views')+collapsed('النسخ والاستعادة','<p>النسخ والاستعادة بيد المدير. اختر نسخة، وافحص بصمتها، ثم جرّب الاستعادة في مجلد منفصل قبل اعتمادها في التشغيل. هذا مثال للمعاينة.</p>','backup-preview')};
  if(view==='permissions'){
   const account=/^\d+$/.test(variant||'')?previewPeople[Number(variant)]:null;
   const list=links(role,previewPeople.map(([name,job],index)=>[name,'permissions/'+index,job]));
@@ -192,7 +210,7 @@ function flowPanel(role,group,primary){
   '<label>المرفق التجريبي'+help('المرفق','يبقى الملف على جهازك.')+'<span class="file-caption">اختر ملفًا</span><input class="journey-file" name="file" type="file"></label></form></section>'};
 }
 const allowedScreen=(role,view)=>['home','record','notifications','settings','reports'].includes(view)||roleNavigation[role].includes(view)||
- role==='manager'&&['permissions','expenses','salaries','contractors','suppliers'].includes(view);
+ role==='manager'&&['permissions','expenses','salaries','contractors','suppliers','operations'].includes(view);
 function orgRoute(role,requested,variant,detail){
  if(['project','customer','task','review','done','plot-alerts','plot-report'].includes(requested))return ['record','surra',requested==='plot-alerts'?'alerts':requested==='plot-report'?'report':variant];
  if(['projects','clients'].includes(requested))return ['home'];
