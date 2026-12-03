@@ -43,7 +43,9 @@ function collapsed(title,body,id='',description='') {
  return '<details class="outline"'+(id?' id="'+id+'"':'')+'><summary><strong>'+title+'</strong>'+(description?'<span>'+description+'</span>':'')+'</summary><div class="outline-body">'+body+'</div></details>';
 }
 function links(role,items){
- return '<ul class="record-links">'+items.map(([label,to,detail])=>'<li><a href="'+path(role,to)+'"><strong>'+label+'</strong>'+(detail?'<small>'+detail+'</small>':'')+'</a></li>').join('')+'</ul>';
+ const rows='<ul class="record-links">'+items.map(([label,to,detail])=>'<li><a href="'+path(role,to)+'"><strong>'+label+'</strong>'+(detail?'<small>'+detail+'</small>':'')+'</a></li>').join('')+'</ul>';
+ if(items.length<2)return rows;
+ return '<div class="filterable-records"><label class="record-filter">ابحث في القائمة<input type="search" data-filter-records autocomplete="off" placeholder="اكتب الاسم أو رقم القسيمة"></label><p class="record-filter-status" role="status" hidden></p>'+rows+'</div>';
 }
 function summary(title,fields){
  const firstFigure=fields.findIndex(([,value])=>/^[١٢٣٤٥٦٧٨٩٠0-9]/.test(value));
@@ -247,6 +249,18 @@ function focusOpen(id){
  group.open=true;
  group.querySelector('summary').focus();
 }
+function filterText(text) {
+ return text.normalize('NFKD').replace(/\p{M}/gu,'').replace(/[٠-٩]/g,digit=>'٠١٢٣٤٥٦٧٨٩'.indexOf(digit)).toLowerCase().trim();
+}
+document.addEventListener('input',event=>{
+ if(!event.target.matches('[data-filter-records]'))return;
+ const container=event.target.closest('.filterable-records'), value=filterText(event.target.value);
+ const items=[...container.querySelectorAll('.record-links > li')];
+ for(const item of items) item.hidden=!filterText(item.textContent).includes(value);
+ const count=items.filter(item=>!item.hidden).length, status=container.querySelector('[role=status]');
+ status.hidden=!value;
+ status.textContent=count?'النتائج الظاهرة '+count.toLocaleString('ar-KW'):'لا توجد نتائج. جرّب اسمًا أو رقمًا آخر.';
+});
 document.addEventListener('change',event=>{
  const node=event.target;
  if(node.id==='font-setting'){prefFont=Number(node.value);localStorage.setItem('solid-demo-font',String(prefFont));orgPrefs();}
