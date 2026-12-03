@@ -14,15 +14,17 @@ function localForm(kind){
 }
 function bankNav(role,r,view){
  const keys=canAdd(role)?['home','clients','work','money',role==='manager'?'admin':'reports']:['home','projects','work',...(r.money?['money']:[]),'reports'];
- const active={permissions:'admin',customer:'clients',project:canAdd(role)?'clients':'projects',quote:'work',pdf:'work',delivery:'work'}[view]||view;
+ const core=journeys[role][0]==='project'?'projects':journeys[role][0];
+ const active={task:core,review:core,done:core,'plot-report':'projects','plot-alerts':'projects',permissions:'admin',customer:'clients',project:canAdd(role)?'clients':'projects',quote:'work',pdf:'work',delivery:'work'}[view]||view;
  return '<nav class="bank-nav" aria-label="القائمة الرئيسية">'+keys.map(k=>'<a href="'+path(role,k)+'" '+(k===active?'aria-current="page"':'')+'>'+pict(k)+(extras[k]||title(k,r))+'</a>').join('')+'</nav>';
 }
 function bankHome(role,r){
  const go=(view,detail='')=>path(role,view)+detail;
  const selectors=tabs[role].map((label,index)=>'<button type="button" role="tab" aria-selected="'+(homeTab===index)+'" data-tab="'+index+'">'+label+'</button>'+help(label,'يغيّر التفاصيل المعروضة أسفل الاختصارات دون تغيير أي سجل.')).join('');
+ const [start,label]=journeys[role];
  const quick=canAdd(role)
-  ?[['أضف عميلًا',go('clients','/add'),'يفتح نموذج العميل في قسم العملاء.'],['أضف مشروعًا',go('projects','/add'),'يفتح نموذج المشروع. ستظهر الإضافة في قائمة المشروعات التجريبية.'],['افتح طلبات الأسعار',go('work'),'يعرض طلبات الأسعار في مكانها الوحيد.']]
-  :[['افتح المشروع',go('project'),'يفتح ملف المشروع.'],['افتح الطلبات',go('work'),'يفتح الطلبات في مكانها الوحيد.'],['افتح التقارير',go('reports'),'يعرض جميع تقارير هذا الدور بالترتيب.']];
+  ?[['أضف عميلًا',go('clients','/add'),'يفتح نموذج العميل في قسم العملاء.'],['أضف مشروعًا',go('projects','/add'),'يفتح نموذج المشروع. ستظهر الإضافة في قائمة المشروعات التجريبية.'],['افتح '+label,go(start),'يفتح مسار العمل الرئيسي للحساب.']]
+  :[['افتح '+label,go(start),'يفتح مسار العمل الرئيسي لهذا الحساب.'],['افتح الطلبات',go('work'),'يفتح الطلبات في مكانها الوحيد.'],['افتح التقارير',go('reports'),'يعرض جميع تقارير هذا الدور بالترتيب.']];
  const detail=homeTab===0
  ? (role==='accountant'||role==='supplier'||role==='subcontractor'
     ? [['آخر دفعة','دفعة تجريبية مسجّلة','١٬٢٥٠٫٠٠٠ د.ك',go('money'),'يفتح كشف الحساب الذي يحتوي على هذه الدفعة.']]
@@ -30,7 +32,7 @@ function bankHome(role,r){
  : (role==='engineer' ? [['تقرير القسيمة','تحديث الموقع اليوم','جاهز',go('reports')]] :
  role==='manager' ? [['طلب سعر · هند تجريبي','تجديد مدخل الفيلا','بانتظار المراجعة',go('quote')]] :
  [['دفعة المرحلة','القسيمة ١٢ · مبلغ تجريبي','٢٬٧٥٠٫٠٠٠ د.ك',go('money'),'يعرض الدفعة في مكانها ضمن كشف الحساب.']]);
- return '<div class="bank-home"><div class="page-head"><div><h1>مرحبًا، '+r.person+'</h1><p>حساب '+r.name+' · بيانات تجريبية</p></div>'+action(go(canAdd(role)?'clients':'project'),canAdd(role)?'افتح العملاء':'افتح المشروع',canAdd(role)?'يفتح قائمة العملاء وملفاتهم.':'يفتح ملف المشروع دون تعديل أي سجل.')+'</div>'+
+ return '<div class="bank-home"><div class="page-head"><div><h1>مرحبًا، '+r.person+'</h1><p>حساب '+r.name+' · بيانات تجريبية</p></div>'+action(go(start),'افتح '+label,'يفتح القسم الذي يبدأ منه مسار العمل الرئيسي لهذا الحساب.')+'</div>'+
  '<section class="account-card"><h2>ملخص الحساب</h2><dl class="account-values">'+r.stats.map(([label,value])=>'<div><dt>'+label+help(label,'يبين قيمة تجريبية لهذا الدور. لا يؤثر عرضها على الدفعات أو الحساب.')+'</dt><dd class="money">'+value+'</dd></div>').join('')+'</dl></section>'+
  '<div class="bank-tabs" role="tablist" aria-label="ملخص العمل">'+selectors+'</div><div class="quick">'+quick.map(([name,url,why])=>'<div class="action"><a class="quiet" href="'+url+'">'+name+'</a>'+help(name,why)+'</div>').join('')+'</div>'+
  panels(homeTab===0?tabs[role][0]:tabs[role][1],detail,'روابط مرتبطة',[['التقارير','تظهر في قسم التقارير حسب صلاحية الحساب.'],['الإعدادات','تفضيلات المعاينة متاحة من قسم المزيد.']])+

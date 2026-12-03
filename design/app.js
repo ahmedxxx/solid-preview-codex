@@ -18,14 +18,14 @@ function help(label,body){
  return '<span class="help"><button class="help-button" type="button" aria-label="شرح '+label+'" aria-expanded="false" aria-controls="'+id+'">'+icons+'</button><span class="help-text" id="'+id+'" hidden>'+body+'</span></span>';
 }
 const action=(href,label,description)=>'<div class="action"><a class="primary" href="'+href+'">'+label+'</a>'+help(label,description)+'</div>';
-function title(view,r){return view==='money'?r.money:view==='work'?(r===roles.manager?'طلبات الأسعار':r.work):(extras[view]||titles[view]);}
+function title(view,r){if(view==='projects'&&r===roles.engineer)return 'القسائم';if(taskLabels[view])return taskLabels[view];return view==='money'?r.money:view==='work'?(r===roles.manager?'طلبات الأسعار':r.work):(extras[view]||titles[view]);}
 function nav(role,r,view){
  const keys=['home','projects','work',...(r.money?['money']:[]),'notifications'];
  const link=(key,label)=>'<a '+(view===key||(view==='project'&&key==='projects')?'aria-current="page" ':'')+'href="'+path(role,key)+'">'+label+'</a>';
  return '<aside class="sidebar"><nav aria-label="القائمة الرئيسية">'+keys.map(key=>link(key,title(key,r))).join('')+'</nav><details '+(view==='settings'?'open':'')+'><summary>المزيد</summary><div class="subnav">'+link('settings','الإعدادات')+'<a href="#/fonts">مقارنة الخطوط</a><a href="#/review">مراجعة الأسماء</a></div></details></aside>';
 }
-function header(r,role){
- return '<header class="top"><div class="top-inner"><div class="top-group"><a href="#/" aria-label="معاينة سوليد">'+logo('bilingual','desktop-logo')+logo('symbol','mobile-logo')+'</a><span class="role-label">'+(r?'حساب '+r.name+' · '+r.person:'معاينة التصميم')+'</span></div><div class="tools">'+(r?'<a class="bell" aria-label="الإشعارات" href="'+path(role,'notifications')+'">'+bell+'</a>'+help('الإشعارات','يفتح قائمة الإشعارات لهذا الحساب من الأحدث إلى الأقدم.'):'')+'<a href="#/">الأدوار</a>'+help('الأدوار','يفتح قائمة الأدوار التجريبية. لا يغيّر أي حساب فعلي.')+'<button class="quiet" type="button" data-theme-toggle>الوضع الفاتح</button>'+help('المظهر','يغيّر ألوان المعاينة فقط. محتوى الشاشات يظل كما هو.')+'</div></div></header>';
+function header(r,role,view){
+ return '<header class="top"><div class="top-inner"><div class="top-group"><a href="#/" aria-label="معاينة سوليد">'+logo('bilingual','desktop-logo')+logo('symbol','mobile-logo')+'</a><span class="role-label">'+(r?'حساب '+r.name+' · '+r.person:'معاينة التصميم')+'</span></div><div class="tools">'+(r?'<a class="bell" aria-label="الإشعارات" href="'+path(role,role==='engineer'&&['project','task','review','done','plot-alerts','plot-report'].includes(view)?'plot-alerts':'notifications')+'">'+bell+'</a>'+help('الإشعارات','يفتح قائمة الإشعارات لهذا الحساب من الأحدث إلى الأقدم.'):'')+'<a href="#/">الأدوار</a>'+help('الأدوار','يفتح قائمة الأدوار التجريبية. لا يغيّر أي حساب فعلي.')+'<button class="quiet" type="button" data-theme-toggle>الوضع الفاتح</button>'+help('المظهر','يغيّر ألوان المعاينة فقط. محتوى الشاشات يظل كما هو.')+'</div></div></header>';
 }
 const project='فيلا السرة تجريبي';
 function panels(a,rows,b,groups){
@@ -54,10 +54,19 @@ function screen(role,r,view,variant){
   quote:['pdf','جهّز عرض السعر','ينتقل إلى بطاقة العرض التي تمثل ملف العرض التجريبي.'],
   pdf:['delivery','راجع الإرسال','يراجع بطاقة العرض قبل إرسالها التجريبي.'],
   delivery:variant==='preview'?['work','ارجع إلى الطلبات','يعود إلى القائمة دون إرسال عرض.']:['delivery/preview','حاكِ الإرسال','يُظهر نتيجة التجربة فقط. التطبيق الفعلي ينتظر موافقة المدير.'],
+  task:['review','راجع البيانات','يفتح ملخص البيانات والمرفق قبل المحاكاة.'],
+  review:['done',role==='accountant'?'حاكِ تسجيل المصروف':'حاكِ الإرسال','يعرض نتيجة تجريبية دون إرسال أو حفظ.'],
+  done:[journeys[role][0],'ارجع إلى '+journeys[role][1],'يعود إلى القسم الرئيسي لهذا المسار.'],
+  'plot-alerts':['project','ارجع إلى القسيمة','يفتح ملف القسيمة نفسها.'],
+  'plot-report':['project','ارجع إلى القسيمة','يفتح ملف القسيمة نفسها.'],
   settings:['home','ارجع إلى الرئيسية','يعود إلى الصفحة الرئيسية ولا يحفظ إعدادات.']
  }[view];
  const activity=role==='engineer'?'تقرير القسيمة':role==='client'?'طلب تغيير':role==='supplier'?'طلب دفعة توريد':'طلب دفعة';
- let content=extended(role,r,view,variant);
+ const [start,,target,verb]=journeys[role];
+ if(view===start&&role!=='manager')next.splice(0,3,target,verb,'يفتح الخطوة التالية في هذا المسار التجريبي.');
+ if(view==='project'&&role==='engineer')next.splice(0,3,'task','إنشاء تقرير','يفتح نموذج تقرير القسيمة وإرفاق الملفات.');
+ if(role!=='manager'&&view==='work')next.splice(0,3,'task',journeys[role][4],'يفتح نموذجًا تجريبيًا لهذا الحساب.');
+ let content=Object.hasOwn(taskLabels,view)||view==='plot-report'?taskContent(role,view):extended(role,r,view,variant);
  if(content===null){
  if(view==='home'||view==='project'){
   const stats=view==='home'?r.stats:[['نسبة الإنجاز','٦٥٪'],['المراحل المنجزة','٣ من ٥'],['التحديث التالي','الخميس']];
@@ -77,7 +86,10 @@ function screen(role,r,view,variant){
   content=panels('تفضيلات العرض',[['المظهر','استخدم المفتاح في أعلى الصفحة للتبديل بين الوضعين.','معاينة',null,'تغيير المظهر هنا لا يعدّل إعدادات التطبيق.'],['لغة الواجهة','العربية','مثبتة']],'معلومات المعاينة',[['الإرسال','الإشعارات هنا أمثلة معروضة فقط.'],['الحساب','الأسماء والبيانات في هذه المعاينة تجريبية.']]);
  }
  }
- return '<div class="bank-shell"><main id="main" class="bank-main"><div class="page-head"><div><h1>'+(view==='project'?project:title(view,r))+'</h1><p>'+(description[view]||'')+'</p></div>'+action(go(next[0]),next[1],next[2])+'</div>'+content+'<p class="notice screen-help">معاينة تصميم · بيانات تجريبية · للقراءة فقط</p></main>'+bankNav(role,r,view)+'</div>';
+ if(role==='engineer'&&view==='project') content=panels('التقارير السابقة', [['تقرير أعمال الهيكل',project,'مكتمل',go('plot-report'),'يفتح التقرير السابق للقسيمة.']],'مراحل القسيمة',[['التشطيب','قيد التنفيذ.']]);
+ if(view==='review')content+=shortcut(role,'task','عدّل البيانات','يرجع إلى مسودة المعاينة.');
+ const primary=view==='task'?'<div class="action"><button class="primary" type="submit" form="journey-form">راجع البيانات</button>'+help('راجع البيانات',next[2])+'</div>':action(go(next[0]),next[1],next[2]);
+ return '<div class="bank-shell"><main id="main" class="bank-main"><div class="page-head"><div><h1>'+(view==='project'?project:title(view,r))+'</h1><p>'+(description[view]||'')+'</p></div>'+primary+'</div>'+sectionTools(role,r,view)+'<div data-details>'+content+'</div>'+'<p class="notice screen-help">معاينة تصميم · بيانات تجريبية · للقراءة فقط</p></main>'+bankNav(role,r,view)+'</div>';
 }
 function entry(view){
  if(view==='login') return '<main class="entry auth-preview" id="main">'+logo('bilingual','entry-logo')+
@@ -107,8 +119,8 @@ function render(){
  close();
  const [,section,role,requested,variant]=location.hash.slice(1).split('/');
  const r=section==='role'&&Object.hasOwn(roles,role)?roles[role]:null;
- const view=r&&(['home','projects','project','work','notifications','settings','reports',...(canAdd(role)?['clients','customer']:[]),...(role==='manager'?['admin','permissions','quote','pdf','delivery']:[]),...(r.money?['money']:[])].includes(requested))?requested:'home';
- root.innerHTML=header(r,role)+(r?screen(role,r,view,variant):entry(section));
+ const view=r&&(['home','projects','project','work','notifications','settings','reports',...(role==='manager'?[]:['task','review','done']),...(role==='engineer'?['plot-alerts','plot-report']:[]),...(canAdd(role)?['clients','customer']:[]),...(role==='manager'?['admin','permissions','quote','pdf','delivery']:[]),...(r.money?['money']:[])].includes(requested))?requested:'home';
+ root.innerHTML=header(r,role,view)+(r?screen(role,r,view,variant):entry(section));
  root.dataset.route=location.hash;
  syncTheme();window.scrollTo(0,0);
  if(variant==='add') {const form=document.getElementById('add-'+view); if(form){form.open=true;form.scrollIntoView({block:'center'});}}
