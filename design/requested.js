@@ -1,5 +1,6 @@
 'use strict';
 const requestedFeatures={
+ "manager-actions":["إجراءات المدير","الإدارة"],
  execution:['طريقة تنفيذ المشروع','المواصفة ١'],bulk:['منح دفعي حسب الفئة','الصلاحيات'],
  switches:['إيقاف الأقسام وإعادتها','الإدارة'],labels:['تحرير الأزرار والأوصاف','الإعدادات'],
  clarification:['طلب توضيح مع صور','مراجعة الواجهة'],early:['تنبيه طلب مبكر','مقاول الباطن'],
@@ -53,6 +54,14 @@ function demoPage(key){
  const [title,context]=requestedFeatures[key];
  let body='',next=action('#/checklist','ارجع إلى قائمة التحقق','يعرض بنود المواصفات وأدلتها.');
  switch(key){
+ case 'manager-actions':
+  body=card('سجّل في حسابات العمل', '<p>تظهر السجلات باسم المدير في هذه الجلسة التجريبية.</p>'+
+    form('manager-actions',select('الإجراء','kind',[
+      ['receipt','سجّل دفعة عميل'],['expense','سجّل مصروفًا'],['paid','سجّل ما أخذه المقاول'],['due','سجّل مستحقات المقاول وخصوماته']
+    ])+select('السجل','record',[['client','هند تجريبي · القسيمة ١٢'],['contractor','مقاول التشطيبات تجريبي · القسيمة ١٢']])+amountEntry()+input('البيان','note','maxlength="100"')))+
+    card('سجل إجراءات المدير',listText(d.managerActions||[]));
+  next=mainSubmit('manager-actions','سجّل الإجراء التجريبي');
+  break;
  case 'execution':
   body=card('من الاستفسار إلى التسليم','<ol class="execution-steps">'+[
    ['طلب العميل','#/guest-request','استلام المطلوب والمخططات'],['التسعير','#/role/manager/work','مراجعة العرض وإرساله'],['التعاقد','#/role/manager/record/surra','حفظ العقد وإسناد القسيمة'],['التنفيذ','#/role/engineer/record/surra','التقارير والرسومات والمرحلة'],['الحسابات','#/demo/bank','اعتماد الدفعات ومراجعة الأثر'],['التسليم','#/role/client/record/surra','مراجعة المستندات والمدفوع والمتبقي']
@@ -166,6 +175,13 @@ function requestedSubmit(id,v){
  case 'bank':
   if(d.statement.some(row=>row.source===v.source.trim()))throw Error('هذا المرجع مسجل مسبقًا.');
   d.statement.push({label:'حركة مستقلة',source:v.source.trim(),fils:toFils(v.amount),way:v.way});break;
+ case 'manager-actions':{
+  const actionLabels={receipt:'دفعة عميل',expense:'مصروف',paid:'دفعة مقاول',due:'مستحق مقاول بانتظار المراجعة'};
+  const requiresContractor=['paid','due'].includes(v.kind);
+  if(v.kind!=='expense' && (v.record==='contractor')!==requiresContractor)throw Error('اختر السجل المناسب لهذا الإجراء.');
+  (d.managerActions??=[]).push(actionLabels[v.kind]+' · '+kd(toFils(v.amount))+' · '+v.note.trim()+' · سجّلها المدير');
+  break;
+ }
  case 'marks':d.marks[v.actor]=v.mark==='yes';break;
  case 'outside':d.drafts.push({party:v.party,note:v.note,fils:toFils(v.amount),approved:false});break;
  case 'custody':d.custody.push(v.employee+' · '+kd(toFils(v.amount)));break;
