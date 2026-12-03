@@ -16,7 +16,7 @@ function permissionsScreen(variant) {
  const base = path('manager','permissions');
  if (!previewPeople[person]) return panels('الأشخاص',previewPeople.map(([name,role],index)=>[name,role,'افتح الحساب',base+'/'+index,'يفتح صلاحيات هذا الشخص فقط.']),'كيف تعمل الصلاحيات',[['لكل شخص حساب','تغيير صلاحية شخص لا يغيّر صلاحيات غيره، حتى إذا اشتركا في نوع الحساب.']]);
  const [name,role] = previewPeople[person];
- return '<section class="permission-workspace" data-person="'+person+'"><div class="panel"><h2>'+name+' · '+role+'</h2><p>شغّل الصلاحية ليظهر بندها لهذا الشخص، أو أوقفها ليختفي. التغييرات للمعاينة فقط.</p><ul class="permission-list">'+previewPermissions.map(([label],index)=>'<li><label><input type="checkbox" role="switch" data-permission="'+index+'" '+(previewGrants[person][index]?'checked':'')+'> <span>'+label+'</span></label>'+help(label,'يعرض هذا البند في معاينة حساب '+name+' عند تشغيله، ويخفيه عند إيقافه.')+'</li>').join('')+'</ul></div><details class="group panel permission-preview"><summary>اعرض كما يراه</summary><p>هذه قائمة البنود الظاهرة لهذا الحساب في المعاينة. تتغير فورًا عند تشغيل صلاحية أو إيقافها.</p><ul class="permission-items" aria-live="polite">'+permissionItems(person)+'</ul></details></section>';
+ return '<section class="permission-workspace" data-person="'+person+'"><div class="panel"><h2>'+name+' · '+role+'</h2><p>شغّل الصلاحية ليظهر بندها لهذا الشخص، أو أوقفها ليختفي. التغييرات للمعاينة فقط.</p><ul class="permission-list">'+previewPermissions.map(([label],index)=>'<li><label><input type="checkbox" role="switch" data-permission="'+index+'" '+(previewGrants[person][index]?'checked':'')+'> <span>'+label+'</span></label>'+help(label,'يعرض هذا البند في معاينة حساب '+name+' عند تشغيله، ويخفيه عند إيقافه.')+'<button type="button" class="quiet" data-revoke-preview aria-label="أزل صلاحية '+label+'">أزل</button></li>').join('')+'</ul></div><details class="group panel permission-preview"><summary>اعرض كما يراه</summary><p>هذه قائمة البنود الظاهرة لهذا الحساب في المعاينة. تتغير فورًا عند تشغيل صلاحية أو إيقافها.</p><ul class="permission-items" aria-live="polite">'+permissionItems(person)+'</ul></details></section>';
 }
 document.addEventListener('change',event=>{
  const control=event.target.closest('[data-permission]');
@@ -24,5 +24,17 @@ document.addEventListener('change',event=>{
  const workspace=control.closest('[data-person]');
  const person=Number(workspace.dataset.person);
  previewGrants[person][Number(control.dataset.permission)]=control.checked;
+ workspace.querySelector('.permission-items').innerHTML=permissionItems(person);
+});
+
+document.addEventListener('click',event=>{
+ const remove=event.target.closest('[data-revoke-preview]');
+ if(!remove)return;
+ const workspace=remove.closest('[data-person]');
+ const control=remove.closest('li').querySelector('[data-permission]');
+ const person=Number(workspace.dataset.person);
+ const index=Number(control.dataset.permission);
+ previewGrants[person][index]=false;
+ control.checked=false;
  workspace.querySelector('.permission-items').innerHTML=permissionItems(person);
 });
